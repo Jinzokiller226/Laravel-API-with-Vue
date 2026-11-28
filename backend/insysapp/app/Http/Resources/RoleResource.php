@@ -19,6 +19,8 @@ class RoleResource extends JsonResource
             'role_name' => $this->role_name,
             'role_description' => $this->role_description,
             'role_data' => $this->role_data,
+            'created_by' => $this->created_by,
+            
         ];
     }
 }

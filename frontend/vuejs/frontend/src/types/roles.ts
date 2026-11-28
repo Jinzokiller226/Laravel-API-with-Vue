@@ -3,6 +3,7 @@ export interface Roles{
     role_name: string;
     role_description: string;
     role_data: string;
+     created_by: number;
 }
 
 export interface RolesPayload{
@@ -10,6 +11,8 @@ export interface RolesPayload{
     role_name: string;
     role_description: string;
     role_data: string;
+    created_by:number;
+
 }
 
 export interface ApiResponse<T> {

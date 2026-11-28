@@ -1,15 +1,17 @@
 export interface Branches{
     id: number;
-    role_name: string;
-    role_description: string;
-    role_data: string;
+    branch_name: string;
+    branch_desc: string;
+    is_active: string;
+    created_by: number;
 }
 
 export interface BranchesPayload{
    
-    role_name: string;
-    role_description: string;
-    role_data: string;
+    branch_name: string;
+    branch_desc: string;
+    is_active: string;
+    created_by: number;
 }
 
 export interface ApiResponse<T> {

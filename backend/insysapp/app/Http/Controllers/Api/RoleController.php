@@ -25,7 +25,7 @@ class RoleController extends Controller
 
                 // allow searching by the status labels shown in the table
                 $term = strtolower($search);
-                if (str_contains('online', $term)) {
+                if (str_contains('active', $term)) {
                     $q->orWhere('role_data', 'active');
                 }
                 if (str_contains('inactive', $term)) {
@@ -51,6 +51,7 @@ class RoleController extends Controller
             'role_name' => 'required|string|max:255',
             'role_description' => 'nullable|string',
             'role_data' => 'nullable|string',
+            'created_by' => 'nullable|int',
         ]);
 
         $role = Roles::create($validate);
@@ -78,6 +79,7 @@ class RoleController extends Controller
             'role_name' => 'required|string|max:255',
             'role_description' => 'nullable|string',
             'role_data' => 'nullable|string',
+            'created_by' => 'nullable|int',
         ]);
 
         $role->update($validate);

@@ -2,22 +2,29 @@
 import axiosInstance from '@/lib/axios';
 import { computed } from '@vue/reactivity';
 import { isAxiosError } from 'axios';
-import {  ref,onMounted,watch } from 'vue';
+import {  ref,onMounted,watch,provide } from 'vue';
 import { rolesService } from '@/services/roleService';
 import type { Roles, RolesPayload } from '@/types/roles';
+
+import { useUserStore } from '@/stores/userStore';
 
 
 interface Role {
   id: number
   role_name: string
   role_description: string
-  is_admin: boolean
-  is_employee: boolean
   role_data: string
-  created_by: number
+ 
 }
+
+
+
 const isFormValid = computed(() => {
-  return roles.value.some((role) => role.role_name) && roles.value.some((role) => role.role_description) && roles.value.some((role) => role.role_data);
+  
+  return roles.value.some((role) => role.role_name) 
+  && roles.value.some((role) => role.role_description) 
+  && roles.value.some((role) => role.role_data)
+ 
 });
 
 
@@ -28,6 +35,7 @@ const statusOptions = [
 // States
 const searchQuery = ref('');
 const searching = ref(false);
+const userStore = useUserStore();
 
 const roles = ref<Role[]>([]);
 const loading = ref<boolean>(true);
@@ -41,11 +49,13 @@ function openAddRolesModal() {
  
   showModal.value = true;
   modalfunction.value = 'addRole';
+  // console.log('Current User:' + (userStore.selectedUser?.id ?? 'Unknown'));
     form.value = {
       
           role_name: '',
           role_description: '',
           role_data: '',
+           created_by: 0,
         };
 }
 
@@ -55,7 +65,8 @@ function openAddRolesModal() {
   role_name: '',
   role_description: '',
   role_data: '',
- });
+  created_by: userStore.selectedUser?.id ?? 0,
+ }); 
 
  const editForm = ref<Roles> ({
   
@@ -63,6 +74,7 @@ function openAddRolesModal() {
   role_name: '',
   role_description: '',
    role_data: '',
+    created_by: userStore.selectedUser?.id ?? 0,
  });
 
  function openEditRolesModal(role: Role) {
@@ -75,6 +87,7 @@ function openAddRolesModal() {
   editForm.value.role_name = role.role_name;
   editForm.value.role_description = role.role_description;
  editForm.value.role_data = role.role_data;
+ editForm.value.created_by = userStore.selectedUser?.id ?? 0;
  }
 
  // Handle Edit Submission of Role
@@ -92,6 +105,7 @@ function openAddRolesModal() {
           role_name: '',
           role_description: '',
           role_data: '',
+          created_by: 0,
         };
         closeModal();
         fetchRoles(); // Refresh the roles list after editing a role
@@ -105,6 +119,7 @@ function openAddRolesModal() {
     const handleCreate = async () => {
       try {
         console.log('Form data:', form.value);
+        
         await rolesService.create(form.value);
         // Reset the form after successful submission
         form.value = {
@@ -112,6 +127,7 @@ function openAddRolesModal() {
           role_name: '',
           role_description: '',
           role_data: '',
+          created_by: 0,
         };
         closeModal();
         fetchRoles(); // Refresh the roles list after adding a new role
@@ -378,7 +394,7 @@ onMounted(() => {
                   </button>
                   <button
                     @click="handleCreate"
-                    :disabled="!isFormValid"
+                    :!disabled="isFormValid"
                     class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
                     Save Role
                   </button>

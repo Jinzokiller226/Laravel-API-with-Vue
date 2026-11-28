@@ -6,17 +6,25 @@ import { AxiosError } from 'axios';
 import { onMounted, ref, provide } from 'vue';
 import { initFlowbite } from 'flowbite';
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/userStore';
+
+
 const route = useRoute()
+const userStore = useUserStore()
+
 const appMenuOpen = ref(
   ['/dashboard/roles', '/dashboard/users', '/dashboard/doctors', '/dashboard/category', '/dashboard/branch']
     .includes(route.path)
 )
+
+
 onMounted( async ()=> {
   initFlowbite()
   
 })
 
 const user = ref({
+    id: 0,
     name: "",
     email: ""
 });
@@ -31,6 +39,7 @@ const getUser = async() => {
         const response = await axiosInstance.get('/user');
         
         user.value = response.data;
+        userStore.setUser(response.data)
         console.log(response.data);
     
     }catch (e){
@@ -46,6 +55,7 @@ const logout = async() => {
     try{
         const response = await axiosInstance.post('/logout');
         user.value = {
+           id: 0,
             name: "",
             email: "",
           

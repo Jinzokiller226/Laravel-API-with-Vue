@@ -1,3 +1,100 @@
+<script setup lang="ts">
+import axiosInstance from '@/lib/axios';
+import { computed } from '@vue/reactivity';
+import { isAxiosError } from 'axios';
+import {  ref,onMounted,watch } from 'vue';
+import { branchesService } from '@/services/branchService';
+import type { Branches, BranchesPayload } from '@/types/branches';
+import { useUserStore } from '@/stores/userStore';
+
+
+interface Branch {
+  id: number
+  branch_name: string
+  branch_desc: string
+  is_active: string
+  created_by: number
+}
+//States
+const branch = ref<Branch[]>([]);
+const searchQuery = ref('');
+const searching = ref(false);
+const loading = ref<boolean>(true);
+const error = ref<string | null>(null);
+const showModal = ref(false);
+const modalfunction = ref<string | null>(null);
+const editingID = ref<number | null>(null);
+const userStore = useUserStore();
+//FORM Format
+const form  = ref<BranchesPayload> ({
+  
+  branch_name: '',
+  branch_desc: '',
+  is_active: '',
+  created_by: userStore.selectedUser?.id ?? 0,
+ });
+
+//
+
+//Form Validation
+const isFormValid = computed(() => {
+  return branch.value.some((Branch) => Branch.branch_name) && branch.value.some((Branch) => Branch.branch_desc) && branch.value.some((Branch) => Branch.is_active)
+  && branch.value.some((Branch) => Branch.created_by);
+});
+
+const statusOptions = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+]
+
+// Modal Function
+function openAddBranchModal() {
+ 
+  showModal.value = true;
+  modalfunction.value = 'addRole';
+    form.value = {
+      
+        branch_name: '',
+        branch_desc: '',
+        is_active: '',
+        created_by: userStore.selectedUser?.id ?? 0,
+        };
+}
+//
+
+function closeModal() {
+  showModal.value = false;
+  modalfunction.value = null;
+}
+
+
+const fetchRoles = async () => {
+  searching.value = true
+  try {
+    const response = await branchesService.getAll(1, searchQuery.value.trim());
+    
+    branch.value = response.data.map((branch: Branches) => ({
+      ...branch,
+      branch_name: branch.branch_name,
+      branch_desc: branch.branch_desc,
+      is_active : branch.is_active,
+      created_by: userStore.selectedUser?.id ?? 0,
+    }));
+    error.value = null;
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to fetch roles';
+  } finally {
+    loading.value = false;
+     searching.value = false
+  }
+}
+
+onMounted(() => {
+  fetchRoles()
+})
+
+</script>
+
 <template>
     
       <div class="pt-8 min-h-screen border-2 border-default border-dashed rounded-base">
@@ -5,7 +102,7 @@
       <div class="content-center justify-center px-6 py-2 ">
             <div class="w-xs flex justify-left content-left  border  border-slate-400 shadow-md rounded-xl h-18 p-6 mx-4 bg-slate-200 ">
                 <h1 class="flex-none mx-2 font-bold">Branch Management </h1>
-                <button type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
+                <button @click="openAddBranchModal" type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
                     <svg class="w-6 h-6 text-white-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
                     </svg>
@@ -14,9 +111,48 @@
             
         </div>
 
-      <div class="flex content-center justify-center p-10">
-          
-                     <div class="relative w-full overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
+      <div class="flex content-center justify-center p-6">
+        <div  v-if="loading"  class="max-w-screen w-screen p-4 border border-black divide-y divide-black rounded-base shadow-xs animate-pulse md:p-6">
+                        <div class="flex items-center justify-between pb-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <span class="sr-only">Loading...</span>
+                    </div>
+             <p v-else-if="error" style="color: red;">{{ error }}</p>
+                    
+                     <div v-else class="relative w-full overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
                         <div class="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 p-4">
                             <!-- Dropdown menu -->
                             <!-- <div>
@@ -55,10 +191,10 @@
                                 <tr>
                                     
                                     <th scope="col" class="px-6 py-3 font-medium">
-                                        Name
+                                        Branch Name
                                     </th>
                                     <th scope="col" class="px-6 py-3 font-medium">
-                                        Position
+                                        Branch Description
                                     </th>
                                     <th scope="col" class="px-6 py-3 font-medium">
                                         Status
@@ -69,25 +205,27 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr class="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
+                                <tr v-for="brow in branch"  :key="brow.id" class="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
                                    
                                     <th scope="row" class="flex items-center px-6 py-4 text-heading whitespace-nowrap">
-                                        <img class="w-10 h-10 rounded-full" src="" alt="Jese image">
+                                        <!-- <img class="w-10 h-10 rounded-full" src="" alt="Jese image"> -->
                                         <div class="ps-3">
-                                            <div class="text-base font-semibold">Neil Sims</div>
-                                            <div class="font-normal text-body">neil.sims@flowbite.com</div>
+                                            <div class="text-base font-semibold">{{ brow.branch_name }}</div>
+                                           
                                         </div>  
                                     </th>
                                     <td class="px-6 py-4">
-                                        React Developer
+                                        {{brow.branch_desc}}
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex items-center">
-                                            <div class="h-2.5 w-2.5 rounded-full bg-success me-2"></div> Online
+                                              <div v-if="brow.is_active === 'active'" class="h-2.5 w-2.5 rounded-full bg-success me-2"></div>
+                                            <div v-else class="h-2.5 w-2.5 rounded-full bg-red-500 me-2"></div>
+                                            {{ brow.is_active === 'active' ? 'Active' : 'Inactive' }}
                                         </div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <a href="#" class="font-medium text-fg-brand hover:underline">Edit user</a>
+                                        <a href="#" class="font-medium text-fg-brand hover:underline">Edit Branch</a>
                                     </td>
                                 </tr>
                                 
@@ -98,5 +236,225 @@
 
           </div>
       </div>
-  
+  <Teleport to="body">
+      <div
+        v-if="showModal && modalfunction === 'addRole'"
+        class="fixed inset-0 z-50 flex items-center justify-center">
+
+        <!-- Backdrop -->
+        <div
+          class="fixed inset-0 bg-black/50 transition-opacity"
+          @click="closeModal">
+        </div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">Add Role</h3>
+           
+            </div>
+            <button
+              @click="closeModal"
+              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form -->
+          
+          <div class="space-y-4">
+
+            <!-- Date (read-only) -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch name</label>
+              <input
+              v-model="form.branch_name"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Description</label>
+              <input
+              v-model="form.branch_desc"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+             <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Status</label>
+              <select
+                v-model="form.is_active"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="" disabled>Select Status</option>
+                <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                  {{ slot.label }}
+
+                </option>
+                 
+               
+              </select>
+
+              <div class="flex justify-end gap-3 mt-6">
+                  <button
+                    @click="closeModal"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                  </button>
+                  <button
+                    @click=""
+                    :disabled="isFormValid"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save Branch
+                  </button>
+              </div>
+            </div>
+          </div> 
+
+        </div>
+      </div>
+      <div  v-else-if="showModal && modalfunction === 'editRole'"
+        class="fixed inset-0 z-50 flex items-center justify-center">
+        >
+                <div
+                class="fixed inset-0 bg-black/50 transition-opacity"
+                @click="closeModal">
+              </div>
+
+
+              <!-- Modal Content -->
+              <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+
+                  <!-- Modal Header -->
+                  <div class="flex items-center justify-between mb-5">
+                    <div>
+                      <h3 class="text-lg font-bold text-gray-900">Edit Role </h3>
+                  
+                    </div>
+                    <button
+                      @click="closeModal"
+                      class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Form -->
+                  
+                  <div class="space-y-4">
+
+                    <!-- Date (read-only) -->
+                    <!-- <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">Role Name</label>
+                      <input
+                      v-model="editForm.role_name"
+                        type="text"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">Role Description</label>
+                      <input
+                      v-model="editForm.role_description"
+                        type="text"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">Role Status</label>
+                      <select
+                        v-model="editForm.role_data"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="" disabled>Select Status</option>
+                        <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                          {{ slot.label }}
+
+                        </option>
+                        
+                      
+                      </select>
+
+                      <div class="flex justify-end gap-3 mt-6">
+                          <button
+                            @click="closeModal"
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                            Cancel
+                          </button>
+                          <button
+                            @click="handleEdit"
+                            :disabled="!isFormValid"
+                            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                            Save Role
+                          </button>
+                      </div>
+                    </div> -->
+                <!-- Edit Role Modal -->
+                    
+
+
+
+
+                <!-- Edit Role Modal  -->
+                    <!-- Time Dropdown -->
+                    <!-- <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                      <select
+                        v-model="scheduleForm.time"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="" disabled>Select time</option>
+                        <option v-for="slot in timeSlots" :key="slot" :value="slot">
+                          {{ slot }}
+                        </option>
+                      </select>
+                    </div> -->
+
+                    <!-- Doctor Dropdown -->
+                    <!-- <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">Doctor</label>
+                      <select
+                        v-model="scheduleForm.doctor"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="" disabled>Select doctor</option>
+                        <option v-for="doc in doctors" :key="doc.id" :value="doc.name">
+                          {{ doc.name }}
+                        </option>
+                      </select>
+                    </div> -->
+
+                    <!-- Branch Dropdown -->
+                    <!-- <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+                      <select
+                        v-model="scheduleForm.branch"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="" disabled>Select branch</option>
+                        <option v-for="b in branches" :key="b.id" :value="b.name">
+                          {{ b.name }}
+                        </option>
+                      </select>
+                    </div>
+
+                  </div> -->
+
+                  <!-- Modal Footer -->
+                  <!-- <div class="flex justify-end gap-3 mt-6">
+                    <button
+                      @click="closeModal"
+                      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                      Cancel
+                    </button>
+                    <button
+                      @click="submitSchedule"
+                      :disabled="!isFormValid"
+                      class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                      Save Schedule
+                    </button> -->
+                  </div> 
+
+                </div>
+        </div>
+
+    </Teleport>
 </template>

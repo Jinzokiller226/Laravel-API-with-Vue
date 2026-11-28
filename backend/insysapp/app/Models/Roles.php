@@ -14,6 +14,7 @@ class Roles extends Model
         'role_name',
         'role_description',
         'role_data',
+        'created_by',
         
 
     ];

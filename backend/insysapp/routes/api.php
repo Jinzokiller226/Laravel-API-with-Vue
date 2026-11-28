@@ -4,6 +4,7 @@ use App\Models\Roles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\BranchController;
 
 
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
@@ -30,5 +31,10 @@ Route::get('/users',function (Request $request) {
        });
 
 // Route Branches
-
-    
+    // Public
+    Route::apiResource('branches', BranchController::class)->only(['show'] );
+    Route::middleware('auth:sanctum')->get('/branches', [BranchController::class, 'index']);
+    // Protected
+    Route::middleware('auth:sanctum')->group(function () {
+            Route::apiResource('branches', BranchController::class)->only(['store', 'update', 'destroy']);
+       });

@@ -6,7 +6,7 @@
     <title>Error 401</title>
  
 <div class="loginFormTemplate ">
-        <div class=" bg-white shadow-lg rounded-xl p-8 text-center border border-gray-100">
+        <div class=" bg-white shadow-lg rounded-xl p-8 text-center border border-white/60 bg-white/40 backdrop-blur-xl shadow-[0_8px_32px_rgba(31,38,135,0.12)]">
             <div class="w-auto grid content-center justify-center justify-items-center  py-10 ">
             <img class="max-w-1/2" src="../assets/Insys.png" alt="Vue Logo">
             </div>

@@ -14,6 +14,12 @@ class BranchResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'branch_name' => $this->branch_name,
+            'branch_desc' => $this->branch_desc,
+            'is_active' => $this->is_active,
+            'created_by' => $this->created_by,
+        ];
     }
 }
