@@ -8,7 +8,7 @@ class Branch extends Model
 {
     protected $fillable = [
         'branch_name',
-        'branch_description',
+        'branch_desc',
         'created_by',
         'is_active',
 

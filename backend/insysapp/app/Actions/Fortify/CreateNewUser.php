@@ -38,6 +38,11 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
+            'is_active' => $input['is_active'] ?? 1, // Default to active if not provided
+            'role_id' => $input['role_id'] ?? null, // Default to null if not provided
+            'branch_id' => $input['branch_id'] ?? null, // Default to null if not provided
+            
+
         ]);
     }
 }

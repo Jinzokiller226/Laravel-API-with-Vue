@@ -36,6 +36,16 @@ const form  = ref<BranchesPayload> ({
 
 //
 
+// Edit Form
+ const editForm = ref<Branches> ({
+  
+  id:0,
+  branch_name: '',
+  branch_desc: '',
+   is_active: '',
+    created_by: userStore.selectedUser?.id ?? 0,
+ });
+
 //Form Validation
 const isFormValid = computed(() => {
   return branch.value.some((Branch) => Branch.branch_name) && branch.value.some((Branch) => Branch.branch_desc) && branch.value.some((Branch) => Branch.is_active)
@@ -47,11 +57,12 @@ const statusOptions = [
   { value: 'inactive', label: 'Inactive' },
 ]
 
+
 // Modal Function
 function openAddBranchModal() {
  
   showModal.value = true;
-  modalfunction.value = 'addRole';
+  modalfunction.value = 'addBranch';
     form.value = {
       
         branch_name: '',
@@ -67,8 +78,69 @@ function closeModal() {
   modalfunction.value = null;
 }
 
+function openEditBranchModal(branch: Branch) {
+  showModal.value = true;
+  modalfunction.value = 'editRole';
+  console.log('Editing branch:', branch);
+  // Populate the form with the selected role's data
+  editingID.value = branch.id;
+  editForm.value.id = editingID.value;
+  editForm.value.branch_name = branch.branch_name;
+  editForm.value.branch_desc = branch.branch_desc;
+ editForm.value.is_active = branch.is_active;
+ editForm.value.created_by = userStore.selectedUser?.id ?? 0;
+ }
 
-const fetchRoles = async () => {
+// Edit Branch
+
+ // Handle Edit Submission of Role
+    const EditBranch = async () => {
+      if (editingID.value === null) {
+        return;
+      }
+
+      try {
+        console.log('Form data:', editForm.value);
+        await branchesService.update(editingID.value, editForm.value);
+        // Reset the form after successful submission
+        form.value = {
+           
+          branch_name: '',
+          branch_desc: '',
+          is_active: '',
+          created_by: 0,
+        };
+        closeModal();
+        fetchBranch(); // Refresh the roles list after editing a role
+      } catch (error) {
+        console.error('Error updating role:', error);
+      }
+    };
+  //
+
+// Create Branch
+
+const createBranch = async () => {
+    try {
+        console.log('Form data:', form.value);
+        
+        await branchesService.create(form.value);
+        // Reset the form after successful submission
+        form.value = {
+           
+          branch_name: '',
+          branch_desc: '',
+          is_active: '',
+          created_by: 0,
+        };
+        closeModal();
+        fetchBranch(); // Refresh the roles list after adding a new Branch
+      } catch (error) {
+        console.error('Error creating Branch:', error);
+      }
+}
+
+const fetchBranch = async () => {
   searching.value = true
   try {
     const response = await branchesService.getAll(1, searchQuery.value.trim());
@@ -90,7 +162,7 @@ const fetchRoles = async () => {
 }
 
 onMounted(() => {
-  fetchRoles()
+  fetchBranch()
 })
 
 </script>
@@ -225,7 +297,7 @@ onMounted(() => {
                                         </div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <a href="#" class="font-medium text-fg-brand hover:underline">Edit Branch</a>
+                                        <a  @click="openEditBranchModal(brow)" class="font-medium cursor-pointer text-fg-brand hover:underline">Edit Branch</a>
                                     </td>
                                 </tr>
                                 
@@ -238,7 +310,7 @@ onMounted(() => {
       </div>
   <Teleport to="body">
       <div
-        v-if="showModal && modalfunction === 'addRole'"
+        v-if="showModal && modalfunction === 'addBranch'"
         class="fixed inset-0 z-50 flex items-center justify-center">
 
         <!-- Backdrop -->
@@ -253,7 +325,7 @@ onMounted(() => {
           <!-- Modal Header -->
           <div class="flex items-center justify-between mb-5">
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Add Role</h3>
+              <h3 class="text-lg font-bold text-gray-900">Add Branch</h3>
            
             </div>
             <button
@@ -305,7 +377,7 @@ onMounted(() => {
                     Cancel
                   </button>
                   <button
-                    @click=""
+                    @click="createBranch"
                     :disabled="isFormValid"
                     class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
                     Save Branch
@@ -318,7 +390,7 @@ onMounted(() => {
       </div>
       <div  v-else-if="showModal && modalfunction === 'editRole'"
         class="fixed inset-0 z-50 flex items-center justify-center">
-        >
+        
                 <div
                 class="fixed inset-0 bg-black/50 transition-opacity"
                 @click="closeModal">
@@ -331,7 +403,7 @@ onMounted(() => {
                   <!-- Modal Header -->
                   <div class="flex items-center justify-between mb-5">
                     <div>
-                      <h3 class="text-lg font-bold text-gray-900">Edit Role </h3>
+                      <h3 class="text-lg font-bold text-gray-900">Edit Branch </h3>
                   
                     </div>
                     <button
@@ -346,111 +418,48 @@ onMounted(() => {
                   <!-- Form -->
                   
                   <div class="space-y-4">
+                        <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch name</label>
+              <input
+              v-model="editForm.branch_name"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Description</label>
+              <input
+              v-model="editForm.branch_desc"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+             <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Status</label>
+              <select
+                v-model="editForm.is_active"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="" disabled>Select Status</option>
+                <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                  {{ slot.label }}
 
-                    <!-- Date (read-only) -->
-                    <!-- <div>
-                      <label class="block text-sm font-medium text-gray-700 mb-1">Role Name</label>
-                      <input
-                      v-model="editForm.role_name"
-                        type="text"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
-                    </div>
-                    <div>
-                      <label class="block text-sm font-medium text-gray-700 mb-1">Role Description</label>
-                      <input
-                      v-model="editForm.role_description"
-                        type="text"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
-                    </div>
-                    <div>
-                      <label class="block text-sm font-medium text-gray-700 mb-1">Role Status</label>
-                      <select
-                        v-model="editForm.role_data"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="" disabled>Select Status</option>
-                        <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
-                          {{ slot.label }}
+                </option>
+                 
+               
+              </select>
 
-                        </option>
-                        
-                      
-                      </select>
-
-                      <div class="flex justify-end gap-3 mt-6">
-                          <button
-                            @click="closeModal"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                            Cancel
-                          </button>
-                          <button
-                            @click="handleEdit"
-                            :disabled="!isFormValid"
-                            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
-                            Save Role
-                          </button>
-                      </div>
-                    </div> -->
-                <!-- Edit Role Modal -->
-                    
-
-
-
-
-                <!-- Edit Role Modal  -->
-                    <!-- Time Dropdown -->
-                    <!-- <div>
-                      <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
-                      <select
-                        v-model="scheduleForm.time"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="" disabled>Select time</option>
-                        <option v-for="slot in timeSlots" :key="slot" :value="slot">
-                          {{ slot }}
-                        </option>
-                      </select>
-                    </div> -->
-
-                    <!-- Doctor Dropdown -->
-                    <!-- <div>
-                      <label class="block text-sm font-medium text-gray-700 mb-1">Doctor</label>
-                      <select
-                        v-model="scheduleForm.doctor"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="" disabled>Select doctor</option>
-                        <option v-for="doc in doctors" :key="doc.id" :value="doc.name">
-                          {{ doc.name }}
-                        </option>
-                      </select>
-                    </div> -->
-
-                    <!-- Branch Dropdown -->
-                    <!-- <div>
-                      <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
-                      <select
-                        v-model="scheduleForm.branch"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="" disabled>Select branch</option>
-                        <option v-for="b in branches" :key="b.id" :value="b.name">
-                          {{ b.name }}
-                        </option>
-                      </select>
-                    </div>
-
-                  </div> -->
-
-                  <!-- Modal Footer -->
-                  <!-- <div class="flex justify-end gap-3 mt-6">
-                    <button
-                      @click="closeModal"
-                      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                      Cancel
-                    </button>
-                    <button
-                      @click="submitSchedule"
-                      :disabled="!isFormValid"
-                      class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
-                      Save Schedule
-                    </button> -->
+              <div class="flex justify-end gap-3 mt-6">
+                  <button
+                    @click="closeModal"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                  </button>
+                  <button
+                    @click="EditBranch"
+                    :disabled="!isFormValid"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save Branch
+                  </button>
+              </div>
+            </div>
                   </div> 
 
                 </div>

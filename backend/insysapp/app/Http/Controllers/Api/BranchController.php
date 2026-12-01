@@ -72,11 +72,11 @@ class BranchController extends Controller
          $validate = $request->validate([
             
             'branch_name' => 'required|string|max:255',
-            'branch_description' => 'nullable|string',
+            'branch_desc' => 'nullable|string',
             'is_active' => 'nullable|string',
             'created_by' => 'nullable|integer',
         ]);
-
+     
         $branch->update($validate);
         return new BranchResource($branch);
 

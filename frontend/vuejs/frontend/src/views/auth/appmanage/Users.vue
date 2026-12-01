@@ -1,24 +1,118 @@
 <script setup lang="ts">
 import axiosInstance from '@/lib/axios';
 import { AxiosError } from 'axios';
-import {  ref,onMounted } from 'vue';
-
+import {  ref,onMounted,computed } from 'vue';
+import { useUserStore } from '@/stores/userStore';
+import { Users ,UsersPayload } from '@/types/user';
 
 interface User {
   id: number
   name: string
   email: string
-  
+  is_active: string
+  role_id: number | null
+  branch_id: number | null
+
 }
 
+interface Roles{
+    id: number
+    role_name: string
+}
+interface Branches{
+    id: number
+    branch_name: string
+}
+
+const unwrap = <T,>(payload: any): T[] => {
+  const list = Array.isArray(payload) ? payload : payload?.data
+  return Array.isArray(list) ? list.filter(Boolean) : []
+}
+const statusOptions = [
+  { value: '1', label: 'Active' },
+  { value: '0', label: 'Inactive' },
+]
+
 const users = ref<User[]>([])
-const loading = ref<boolean>(true)
-const error = ref<string | null>(null)
+const roles = ref<Roles[]>([])
+const branches = ref<Branches[]>([])
+
+const searchQuery = ref('');
+const searching = ref(false);
+const loading = ref<boolean>(true);
+const error = ref<string | null>(null);
+const showModal = ref(false);
+const modalfunction = ref<string | null>(null);
+const userStore = useUserStore();
+// Form 
+
+const form  = ref<UsersPayload> ({
+  
+  name: '',
+  email: '',
+  is_active: '',
+  role_id: null,
+  branch_id: null,
+  created_by: userStore.selectedUser?.id ?? 0,
+ });
+
+const isFormValid = computed(() => {
+  
+  return users.value.some((user) => user.name) 
+  && users.value.some((user) => user.email) 
+  && users.value.some((user) => user.is_active)
+ 
+});
+
+// Modal functions
+function openUserModal() {
+    
+  showModal.value = true;
+  modalfunction.value = 'addUser';
+    form.value = {
+      
+        name: '',
+        email: '',
+        is_active: '',
+        role_id: null,
+        branch_id: null,
+        created_by: userStore.selectedUser?.id ?? 0,
+        };
+}
+
+
+function closeModal() {
+  showModal.value = false;
+  modalfunction.value = null;
+}
+
+const fetchRoles = async () => {
+  try {
+    const response = await axiosInstance.get<Roles[]>('/roles')
+    roles.value = unwrap<Roles>(response.data)
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
+  }
+}
+
+const fetchBranches = async () => {
+  try {
+    const response = await axiosInstance.get<Branches[]>('/branches')
+    branches.value = unwrap<Branches>(response.data)
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
+  }
+}
+
 
 const fetchUsers = async () => {
   try {
     const response = await axiosInstance.get<User[]>('/users')
+    
+
     users.value = response.data
+   
+
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
   } finally {
@@ -27,6 +121,10 @@ const fetchUsers = async () => {
 }
 onMounted(() => {
   fetchUsers()
+  fetchRoles();
+    fetchBranches();
+
+  
 })
 </script>
 
@@ -37,7 +135,7 @@ onMounted(() => {
       <div class="content-center justify-center px-6 py-2 ">
             <div class="w-xs flex justify-left content-left  border  border-slate-400 shadow-md rounded-xl h-18 p-6 mx-4 bg-slate-200 ">
                 <h1 class="flex-none mx-2 font-bold">Users Management </h1>
-                <button type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
+                <button @click="openUserModal" type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
                     <svg class="w-6 h-6 text-white-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
                     </svg>
@@ -121,18 +219,24 @@ onMounted(() => {
                                 <tr v-for="user in users" :key="user.id" class="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
                                    
                                     <th scope="row" class="flex items-center px-6 py-4 text-heading whitespace-nowrap">
-                                        <img class="w-10 h-10 rounded-full" src="" alt="Jese image">
+                                        <!-- <img class="w-10 h-10 rounded-full" src="" alt="Jese image"> -->
                                         <div class="ps-3">
                                             <div class="text-base font-semibold">{{user.name}}</div>
-                                            <div class="font-normal text-body">{{user.email}}</div>
+                                            <!-- <div class="font-normal text-body"></div> -->
                                         </div>  
                                     </th>
                                     <td class="px-6 py-4">
-                                        React Developer
+                                       {{user.email}}
                                     </td>
+                                    
+
                                     <td class="px-6 py-4">
                                         <div class="flex items-center">
-                                            <div class="h-2.5 w-2.5 rounded-full bg-success me-2"></div> Online
+                                            <!-- <div class="h-2.5 w-2.5 rounded-full bg-success me-2"></div> Online -->
+                                                
+                                             <div v-if="user.is_active === '1'" class="h-2.5 w-2.5 rounded-full bg-success me-2"></div>
+                                            <div v-else class="h-2.5 w-2.5 rounded-full bg-red-500 me-2"></div>
+                                            {{ user.is_active === '1' ? 'Active' : 'Inactive' }}
                                         </div>
                                     </td>
                                     <td class="px-6 py-4">
@@ -149,5 +253,118 @@ onMounted(() => {
       </div>
   
 
+      <Teleport to="body">
+            <div
+        v-if="showModal && modalfunction === 'addUser'"
+        class="fixed inset-0 z-50 flex items-center justify-center">
 
+        <!-- Backdrop -->
+        <div
+          class="fixed inset-0 bg-black/50 transition-opacity"
+          @click="closeModal">
+        </div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">Add User</h3>
+           
+            </div>
+            <button
+              @click="closeModal"
+              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form -->
+          
+          <div class="space-y-4">
+
+            <!-- Date (read-only) -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">User Name</label>
+              <input
+              v-model="form.name"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">User Email</label>
+              <input
+              v-model="form.email"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+             <div>
+             
+              <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+              <select
+                v-model="form.role_id"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="" disabled>Select Role</option>
+                <option v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id"> 
+                  {{ roleBox.role_name || null}}
+                </option>
+                 
+               
+              </select>
+
+             
+            </div>
+            <div>
+             
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+              <select
+                v-model="form.branch_id"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="" disabled>Select Branch</option>
+                <option v-for="branch in branches" key="branch.id" :value="branch.id"> 
+                  {{ branch.branch_name || null}}
+                </option>
+                 
+               
+              </select>
+
+             
+            </div>
+            <div>
+                 <label class="block text-sm font-medium text-gray-700 mb-1">User Status</label>
+              <select
+                v-model="form.is_active"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="" disabled>Select Status</option>
+                <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                  {{ slot.label }}
+
+                </option>
+                 
+               
+              </select>
+            </div>
+             <div class="flex justify-end gap-3 mt-6">
+                  <button
+                    @click="closeModal"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                  </button>
+                  <button
+                    @click=""
+                    :!disabled="isFormValid"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save Role
+                  </button>
+              </div>
+          </div> 
+
+        </div>
+      </div>
+
+
+      </Teleport>
 </template>
