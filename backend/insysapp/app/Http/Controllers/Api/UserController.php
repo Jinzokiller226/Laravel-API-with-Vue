@@ -12,31 +12,45 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-         $search = trim((string) $request->query('search'),'');
+    //      $search = trim((string) $request->query('search'),'');
 
-       $user = User::query()
+    //    $user = User::query()
+    //     ->when($search !== '', function ($query) use ($search) {
+    //         $query->where(function ($q) use ($search) {
+    //             $q->where('name', 'like', "%{$search}%")
+    //               ->orWhere('email', 'like', "%{$search}%");
+
+    //             // allow searching by the status labels shown in the table
+    //             $term = strtolower($search);
+    //             if (str_contains('active', $term)) {
+    //                 $q->orWhere('is_active', 'active');
+    //             }
+    //             if (str_contains('inactive', $term)) {
+    //                 $q->orWhere('is_active', '!=', 'active');
+    //             }
+    //         });
+    //     })
+    //     ->latest()
+    //     ->paginate(10)
+    //     ->withQueryString();
+        // $user = User::with(['roles','branches'])->latest()->get();
+        // return UserResource::collection($user);
+
+         $search = trim((string) $request->query('search', ''));
+
+    $users = User::with(['role', 'branch'])
         ->when($search !== '', function ($query) use ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%");
-
-                // allow searching by the status labels shown in the table
-                $term = strtolower($search);
-                if (str_contains('active', $term)) {
-                    $q->orWhere('is_active', 'active');
-                }
-                if (str_contains('inactive', $term)) {
-                    $q->orWhere('is_active', '!=', 'active');
-                }
             });
         })
         ->latest()
-        ->paginate(10)
-        ->withQueryString();
+        ->get();
 
-        return response()->json($user);
+    return UserResource::collection($users);
     }
 
     /**
@@ -52,7 +66,8 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-         return new BranchResource($user);
+        //  return new UserResource($user);
+        return new UserResource($user->load(['role', 'branch']));
     }
 
     /**

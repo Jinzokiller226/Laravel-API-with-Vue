@@ -3,7 +3,7 @@ import axiosInstance from '@/lib/axios';
 import { AxiosError } from 'axios';
 import {  ref,onMounted,computed } from 'vue';
 import { useUserStore } from '@/stores/userStore';
-import { Users ,UsersPayload } from '@/types/user';
+import { Users ,UsersPayload, ApiResponse } from '@/types/user';
 
 interface User {
   id: number
@@ -12,6 +12,8 @@ interface User {
   is_active: string
   role_id: number | null
   branch_id: number | null
+  branch_name?: string | null
+  role_name? : string | null
 
 }
 
@@ -105,12 +107,18 @@ const fetchBranches = async () => {
 }
 
 
+
+
 const fetchUsers = async () => {
   try {
-    const response = await axiosInstance.get<User[]>('/users')
-    
+  // const response = await axiosInstance.get('/users')
+  //   users.value = unwrap<User>(response.data)
 
-    users.value = response.data
+   
+    const response = await axiosInstance.get<ApiResponse<User[]>>('/users')
+    console.log('API Response:', response.data); // Log the entire response for debugging
+    users.value = unwrap<User>(response.data)
+
    
 
   } catch (err) {
@@ -197,55 +205,44 @@ onMounted(() => {
                                 <input type="text" id="input-group-1" class="block w-full max-w-96 ps-9 pe-3 py-2 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand shadow-xs placeholder:text-body" placeholder="Search">
                             </div>
                         </div>
-                        <table class="w-full text-sm text-left rtl:text-right text-body">
-                            <thead class="text-sm text-body bg-neutral-secondary-medium border-b border-t border-default-medium">
-                                <tr>
-                                    
-                                    <th scope="col" class="px-6 py-3 font-medium">
-                                        Name
-                                    </th>
-                                    <th scope="col" class="px-6 py-3 font-medium">
-                                        Position
-                                    </th>
-                                    <th scope="col" class="px-6 py-3 font-medium">
-                                        Status
-                                    </th>
-                                    <th scope="col" class="px-6 py-3 font-medium">
-                                        Action
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="user in users" :key="user.id" class="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
-                                   
-                                    <th scope="row" class="flex items-center px-6 py-4 text-heading whitespace-nowrap">
-                                        <!-- <img class="w-10 h-10 rounded-full" src="" alt="Jese image"> -->
-                                        <div class="ps-3">
-                                            <div class="text-base font-semibold">{{user.name}}</div>
-                                            <!-- <div class="font-normal text-body"></div> -->
-                                        </div>  
-                                    </th>
-                                    <td class="px-6 py-4">
-                                       {{user.email}}
-                                    </td>
-                                    
-
-                                    <td class="px-6 py-4">
+                                <table class="w-full text-sm text-left rtl:text-right text-body table-auto">
+                                  <thead class="text-sm text-body bg-neutral-secondary-medium border-b border-t border-default-medium">
+                                    <tr>
+                                      <th scope="col" class="px-6 py-3 font-medium">Name</th>
+                                      <th scope="col" class="px-6 py-3 font-medium">Email</th>
+                                      <th scope="col" class="px-6 py-3 font-medium">Role</th>
+                                      <th scope="col" class="px-6 py-3 font-medium">Branch</th>
+                                      <th scope="col" class="px-6 py-3 font-medium">Status</th>
+                                      <th scope="col" class="px-6 py-3 font-medium">Action</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr
+                                      v-for="user in users"
+                                      :key="user.id"
+                                      class="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium"
+                                    >
+                                      <td class="px-6 py-4 text-heading whitespace-nowrap">
+                                        <div class="text-base font-semibold">{{ user.name }}</div>
+                                      </td>
+                                      <td class="px-6 py-4">{{ user.email }}</td>
+                                      <td class="px-6 py-4">{{ user.role_name || 'No Role' }}</td>
+                                      <td class="px-6 py-4">{{ user.branch_name || 'No Branch' }}</td>
+                                      <td class="px-6 py-4">
                                         <div class="flex items-center">
-                                            <!-- <div class="h-2.5 w-2.5 rounded-full bg-success me-2"></div> Online -->
-                                                
-                                             <div v-if="user.is_active === '1'" class="h-2.5 w-2.5 rounded-full bg-success me-2"></div>
-                                            <div v-else class="h-2.5 w-2.5 rounded-full bg-red-500 me-2"></div>
-                                            {{ user.is_active === '1' ? 'Active' : 'Inactive' }}
+                                          <div
+                                            class="h-2.5 w-2.5 rounded-full me-2"
+                                            :class="user.is_active === '1' ? 'bg-success' : 'bg-red-500'"
+                                          ></div>
+                                          {{ user.is_active === '1' ? 'Active' : 'Inactive' }}
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4">
+                                      </td>
+                                      <td class="px-6 py-4">
                                         <a href="#" class="font-medium text-fg-brand hover:underline">Edit user</a>
-                                    </td>
-                                </tr>
-                                
-                            </tbody>
-                        </table>
+                                      </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
                     </div>
             
 
@@ -306,9 +303,9 @@ onMounted(() => {
               <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
               <select
                 v-model="form.role_id"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                <option value="" disabled>Select Role</option>
-                <option v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id"> 
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Role</option>
+                <option class="rounded-lg" v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id">
                   {{ roleBox.role_name || null}}
                 </option>
                  
@@ -317,14 +314,15 @@ onMounted(() => {
 
              
             </div>
+            
             <div>
              
               <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
               <select
                 v-model="form.branch_id"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                <option value="" disabled>Select Branch</option>
-                <option v-for="branch in branches" key="branch.id" :value="branch.id"> 
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Branch</option>
+                <option class="rounded-lg" v-for="branch in branches" key="branch.id" :value="branch.id"> 
                   {{ branch.branch_name || null}}
                 </option>
                  
@@ -337,9 +335,9 @@ onMounted(() => {
                  <label class="block text-sm font-medium text-gray-700 mb-1">User Status</label>
               <select
                 v-model="form.is_active"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                <option value="" disabled>Select Status</option>
-                <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Status</option>
+                <option class="rounded-lg" v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
                   {{ slot.label }}
 
                 </option>
@@ -368,3 +366,33 @@ onMounted(() => {
 
       </Teleport>
 </template>
+
+<style>
+.select-rounded,
+.select-rounded::picker(select) {
+  appearance: base-select;
+}
+
+.select-rounded::picker(select) {
+  /* open below the select, same width */
+  position-area: bottom;
+  width: anchor-size(width);
+  margin: 0.25rem 0 0;
+  position-try-fallbacks: none;
+
+  border: 1px solid #d1d5db;
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+  background: #fff;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+}
+
+.select-rounded option {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+.select-rounded option:hover,
+.select-rounded option:checked {
+  background: #eff6ff;
+}
+</style>

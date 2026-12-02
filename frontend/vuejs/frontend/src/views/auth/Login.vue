@@ -69,7 +69,7 @@ const login = async (payload: LoginForm, node?: FormKitNode) => {
         <div class="w-full  max-w-sm  p-6  shadow-xs">
              <h1 class="w-full text-xl font-bold text-heading grid content-center justify-center p-2 ">Login</h1>
             <FormKit  type="form" submit-label="Login" @submit="login">
-                <FormKit  type="email" label="Email" name="email" />
+                <FormKit input-class="!text-lg !p-2"  type="email" label="Email" name="email" />
                 <FormKit type="password" label="Password" name="password"  
                  inner-class=" !border-neutral-400 focus-within:!border-blue-500 focus-within:!ring-1 focus-within:!ring-blue-500"
                     input-class="!border-0 !ring-0 !shadow-none !outline-none focus:!border-0 focus:!ring-0 focus:!outline-none"

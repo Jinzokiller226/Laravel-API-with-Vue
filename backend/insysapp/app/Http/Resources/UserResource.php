@@ -16,10 +16,16 @@ class UserResource extends JsonResource
     {
        return [
             'id' => $this->id,
-            'name' => $this->branch_name,
-            'email' => $this->branch_desc,
+            'name' => $this->name,
+            'email' => $this->email,
             'is_active' => $this->is_active,
             'created_by' => $this->created_by,
+            'role_id' => $this->role_id,
+            'role_name' => $this->role?->role_name,
+            'branch_id' => $this->branch_id,
+            'branch_name' => $this->branch?->branch_name,
+
+           
         ];
     }
 }
