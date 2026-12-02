@@ -36,7 +36,9 @@ return [
     */
 
     'mailers' => [
-
+            'brevo' => [
+            'transport' => 'brevo',
+            ],
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
@@ -114,5 +116,7 @@ return [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
+
+    
 
 ];

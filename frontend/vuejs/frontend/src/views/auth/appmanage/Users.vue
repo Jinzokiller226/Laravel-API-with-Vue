@@ -106,7 +106,19 @@ const fetchBranches = async () => {
   }
 }
 
+const createUser = async () => {
+  try {
+    
 
+    const response = await axiosInstance.post('/users', form.value)
+    console.log('User created:', response.data)
+    // Optionally, you can fetch the updated list of users after creating a new user
+    await fetchUsers()
+    closeModal() // Close the modal after successful creation
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to create user'
+  }
+}
 
 
 const fetchUsers = async () => {
@@ -352,10 +364,10 @@ onMounted(() => {
                     Cancel
                   </button>
                   <button
-                    @click=""
+                    @click="createUser"
                     :!disabled="isFormValid"
                     class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
-                    Save Role
+                    Save User
                   </button>
               </div>
           </div> 

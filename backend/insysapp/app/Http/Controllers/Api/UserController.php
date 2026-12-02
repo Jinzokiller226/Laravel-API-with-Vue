@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Resources\UserResource;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeEmail;
 
 class UserController extends Controller
 {
@@ -58,7 +61,22 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $tempPassword = str()->random(12); // Generate a random password
+            $validate = $request->validate([
+                'name'       => 'required|string|max:255',
+                'email'      => 'required|email|unique:users',
+                'is_active'  => 'nullable|string',
+                'role_id'    => 'nullable|int',
+                'branch_id'  => 'nullable|int',
+               
+            ]);
+
+            $validate['password'] = Hash::make($tempPassword);
+
+            $user = User::create($validate);
+
+            Mail::to($user->email)->queue(new WelcomeEmail($user, $tempPassword));
+        return new UserResource($user);
     }
 
     /**

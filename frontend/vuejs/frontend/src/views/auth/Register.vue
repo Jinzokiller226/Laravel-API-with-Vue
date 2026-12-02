@@ -7,21 +7,21 @@ import { reactive } from 'vue';
 interface RegisterForm{
     name: string;
     email: string;
-    password: string;
-    password_confirmation: string;
+    // password: string;
+    // password_confirmation: string;
 }
 
 const form = reactive<RegisterForm>({
     name: "",
     email: "",
-    password: "",
-    password_confirmation: "",
+    // password: "",
+    // password_confirmation: "",
 });
 
 const errors = reactive({
     name: [],
     email: [],
-    password: [],
+    // password: [],
 });
 
 const register = async (payload: RegisterForm) => {
@@ -35,14 +35,14 @@ const register = async (payload: RegisterForm) => {
         const response = await axiosInstance.post('/register' ,payload );  
         errors.name = [];
         errors.email = [];
-        errors.password = [];
+        // errors.password = [];
 
     }
     catch(e){
         if (e instanceof AxiosError && e.response?.status === 422){
             errors.name = e.response.data.errors.name;
             errors.email = e.response.data.errors.email;
-            errors.password = e.response.data.errors.password;
+            // errors.password = e.response.data.errors.password;
 
         }
 
@@ -104,7 +104,7 @@ const register = async (payload: RegisterForm) => {
             </template>
             <label for="email" class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Email</label>
         </div>
-        <div class="relative z-0 w-full mb-5 group">
+        <!-- <div class="relative z-0 w-full mb-5 group">
             <input 
             type="password" 
             name="password" 
@@ -135,7 +135,7 @@ const register = async (payload: RegisterForm) => {
             <label 
             for="password_confirmation" 
             class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Confirm password</label>
-        </div>
+        </div> -->
         <!-- <div class="grid md:grid-cols-2 md:gap-6">
             <div class="relative z-0 w-full mb-5 group">
                 <input type="text" name="floating_first_name" id="floating_first_name" class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
