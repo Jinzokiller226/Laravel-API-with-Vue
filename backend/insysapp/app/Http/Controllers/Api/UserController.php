@@ -93,7 +93,18 @@ class UserController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+         $validate = $request->validate([
+            
+            'name' => 'required|string|max:255',
+            'email' => 'nullable|string',
+            'is_active'  => 'nullable|string',
+            'role_id'    => 'nullable|int',
+            'branch_id'  => 'nullable|int',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->update($validate);
+        return new UserResource($user);
     }
 
     /**

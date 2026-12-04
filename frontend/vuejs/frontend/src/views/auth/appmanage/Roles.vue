@@ -7,7 +7,7 @@ import { rolesService } from '@/services/roleService';
 import type { Roles, RolesPayload } from '@/types/roles';
 
 import { useUserStore } from '@/stores/userStore';
-
+import Swal from 'sweetalert2';
 
 interface Role {
   id: number
@@ -108,6 +108,11 @@ function openAddRolesModal() {
           created_by: 0,
         };
         closeModal();
+        Swal.fire({
+          title: "Role Updated",
+          text: "The role has been updated successfully.",
+          icon: "success",
+        });
         fetchRoles(); // Refresh the roles list after editing a role
       } catch (error) {
         console.error('Error updating role:', error);
@@ -130,6 +135,11 @@ function openAddRolesModal() {
           created_by: 0,
         };
         closeModal();
+          Swal.fire({
+      title: "Role Created",
+      text: "The role has been created successfully.",
+      icon: "success",
+    });
         fetchRoles(); // Refresh the roles list after adding a new role
       } catch (error) {
         console.error('Error creating role:', error);

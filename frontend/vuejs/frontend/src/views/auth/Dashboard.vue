@@ -7,6 +7,7 @@ import { onMounted, ref, provide } from 'vue';
 import { initFlowbite } from 'flowbite';
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore';
+import Swal from 'sweetalert2';
 
 
 const route = useRoute()
@@ -69,9 +70,51 @@ const logout = async() => {
 
     }
 };
+// ------------------ Change Password ------------------
+  const passwordForm = ref({
+  current_password: '',
+  password: '',
+  password_confirmation: ''
+});
+const passwordErrors = ref<Record<string, string[]>>({});
+const passwordMessage = ref('');
+const passwordLoading = ref(false);
 
+function resetPasswordForm() {
+  passwordForm.value = { current_password: '', password: '', password_confirmation: '' };
+  passwordErrors.value = {};
+  passwordMessage.value = '';
+}
+
+const changePassword = async () => {
+  passwordLoading.value = true;
+  passwordErrors.value = {};
+  passwordMessage.value = '';
+  try {
+    await axiosInstance.put('/user/password', passwordForm.value);
+    resetPasswordForm();
+     Swal.fire({
+      title: "Password Updated",
+      text: "Your password has been updated successfully.",
+      icon: "success",
+    });
+  } catch (e) {
+    if (e instanceof AxiosError && e.response?.status === 422) {
+      passwordErrors.value = e.response.data.errors ?? {};
+    } else if (e instanceof AxiosError && e.response?.status === 401) {
+      router.push('/error401');
+    }
+  } finally {
+    passwordLoading.value = false;
+  }
+};
+
+// ------------------ Change Password ------------------
 
 getUser();
+onMounted(() => {
+  initFlowbite();
+})
 </script>
 <template>
   <!-- Glass needs something colorful behind it: soft gradient + blurred blobs -->
@@ -121,7 +164,15 @@ getUser();
                 </div>
                 <ul class="p-2 text-sm text-slate-700 font-medium" role="none">
                   <li>
-                    <a href="#" class="inline-flex items-center w-full px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700 transition" role="menuitem">Edit Profile</a>
+                   <button type="button"
+                      data-drawer-target="drawer-profile"
+                      data-drawer-show="drawer-profile"
+                      data-drawer-placement="right"
+                      aria-controls="drawer-profile"
+                      class="inline-flex items-center w-full px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700 transition"
+                      role="menuitem">
+                      Edit Profile
+                    </button>
                   </li>
                   <li>
                     <a href="#" @click="logout" class="inline-flex items-center w-full px-3 py-2 rounded-xl hover:bg-rose-50 hover:text-rose-700 transition" role="menuitem">Sign out</a>
@@ -254,9 +305,122 @@ getUser();
       </div>
     </aside>
 
+   
+     <Teleport to="body">
+  <div id="drawer-profile"
+    class="fixed top-0 right-0 z-[70] h-screen w-96 max-w-full p-5 overflow-y-auto transition-transform translate-x-full
+           rounded-l-3xl border-l border-y border-white/60 bg-white/30 backdrop-blur-2xl
+           shadow-[-8px_0_32px_rgba(31,38,135,0.18)]"
+    tabindex="-1" aria-labelledby="drawer-profile-label">
+
+    <!-- header -->
+    <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/50">
+      <h5 id="drawer-profile-label" class="inline-flex items-center text-lg font-semibold text-slate-800">
+        <svg class="w-5 h-5 me-2 text-blue-600" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0H5Z"/>
+        </svg>
+        Edit Profile
+      </h5>
+      <button type="button" data-drawer-hide="drawer-profile" aria-controls="drawer-profile"
+        class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-600 hover:bg-white/60 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6"/>
+        </svg>
+        <span class="sr-only">Close menu</span>
+      </button>
+    </div>
+
+    <!-- avatar card -->
+    <div class="flex items-center gap-3 p-3 mb-5 rounded-2xl border border-white/60 bg-white/40 shadow-sm">
+      <img class="w-12 h-12 rounded-full ring-2 ring-white/80"
+        src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="user photo" />
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-slate-800 truncate">{{ user.name }}</p>
+        <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+      </div>
+    </div>
+
+    <!-- form -->
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Name</label>
+        <input type="text" v-model="user.name"
+          class="w-full rounded-xl border border-white/70 bg-white/50 px-3 py-2 text-sm text-slate-800 placeholder-slate-400
+                 focus:bg-white/80 focus:ring-2 focus:ring-blue-300 focus:border-blue-300 outline-none transition" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+        <input type="email" v-model="user.email"
+          class="w-full rounded-xl border border-white/70 bg-white/50 px-3 py-2 text-sm text-slate-800 placeholder-slate-400
+                 focus:bg-white/80 focus:ring-2 focus:ring-blue-300 focus:border-blue-300 outline-none transition" />
+      </div>
+        <div class="flex justify-end gap-3 pt-1">
+        
+        <button type="button"
+          class="px-4 py-2 text-sm font-medium text-white rounded-xl bg-indigo-600/90 hover:bg-indigo-600 shadow-md shadow-indigo-500/30 transition">
+          Save Details
+        </button>
+      </div>
+      <!-- Separator -->
+      <div class="my-6 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent"></div>
+
+
+      <div class="flex items-center gap-3 mb-4">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">Change Password</span>
+      <div class="h-px flex-1 bg-gradient-to-r from-white/80 to-transparent"></div>
+    </div>
+
+    <form class="space-y-4" @submit.prevent="changePassword">
+      <div>
+        <label for="current_password" class="block text-sm font-medium text-slate-700 mb-1">Current password</label>
+        <input id="current_password" type="password" autocomplete="current-password" v-model="passwordForm.current_password"
+          class="w-full rounded-xl border border-white/70 bg-white/50 px-3 py-2 text-sm text-slate-800
+                 focus:bg-white/80 focus:ring-2 focus:ring-indigo-300 focus:border-indigo-300 outline-none transition" />
+        <p v-if="passwordErrors.current_password" class="mt-1 text-xs text-rose-600">{{ passwordErrors.current_password[0] }}</p>
+      </div>
+
+      <div>
+        <label for="new_password" class="block text-sm font-medium text-slate-700 mb-1">New password</label>
+        <input id="new_password" type="password" autocomplete="new-password" v-model="passwordForm.password"
+          class="w-full rounded-xl border border-white/70 bg-white/50 px-3 py-2 text-sm text-slate-800
+                 focus:bg-white/80 focus:ring-2 focus:ring-indigo-300 focus:border-indigo-300 outline-none transition" />
+        <p v-if="passwordErrors.password" class="mt-1 text-xs text-rose-600">{{ passwordErrors.password[0] }}</p>
+      </div>
+
+      <div>
+        <label for="confirm_password" class="block text-sm font-medium text-slate-700 mb-1">Confirm new password</label>
+        <input id="confirm_password" type="password" autocomplete="new-password" v-model="passwordForm.password_confirmation"
+          class="w-full rounded-xl border border-white/70 bg-white/50 px-3 py-2 text-sm text-slate-800
+                 focus:bg-white/80 focus:ring-2 focus:ring-indigo-300 focus:border-indigo-300 outline-none transition" />
+      </div>
+
+      <!-- <p v-if="passwordMessage" class="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-sm text-emerald-700">
+        {{ passwordMessage }}
+      </p> -->
+
+      <div class="flex justify-end gap-3 pt-1">
+        <button type="button" @click="resetPasswordForm"
+          class="px-4 py-2 text-sm font-medium text-slate-700 rounded-xl border border-white/70 bg-white/50 hover:bg-white/80 transition">
+          Clear
+        </button>
+        <button type="submit" :disabled="passwordLoading"
+          class="px-4 py-2 text-sm font-medium text-white rounded-xl bg-indigo-600/90 hover:bg-indigo-600 shadow-md shadow-indigo-500/30 transition disabled:opacity-50 disabled:cursor-not-allowed">
+          {{ passwordLoading ? 'Updating...' : 'Update Password' }}
+        </button>
+      </div>
+    </form>
+    </div>
+  </div>
+</Teleport>
     <!-- PAGE CONTENT -->
     <div class="relative z-10 px-4 pb-6 pt-24 sm:ml-64 sm:pl-6">
       <RouterView />
     </div>
   </div>
 </template>
+<style>
+html [drawer-backdrop] {
+  background: rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(3px);
+}
+</style>

@@ -3,8 +3,8 @@ export interface Users{
     name: string;
     email: string;
     is_active: string;
-    role_id?: string | null;
-    branch_id?: string | null;
+    role_id?: number | null;
+    branch_id?: number | null;
     branch_name?: string | null;
     role_name?: string | null;
     created_by: number;

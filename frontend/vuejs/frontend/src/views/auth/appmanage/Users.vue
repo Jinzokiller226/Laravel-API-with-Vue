@@ -4,6 +4,7 @@ import { AxiosError } from 'axios';
 import {  ref,onMounted,computed } from 'vue';
 import { useUserStore } from '@/stores/userStore';
 import { Users ,UsersPayload, ApiResponse } from '@/types/user';
+import Swal from 'sweetalert2';
 
 interface User {
   id: number
@@ -38,6 +39,7 @@ const statusOptions = [
 const users = ref<User[]>([])
 const roles = ref<Roles[]>([])
 const branches = ref<Branches[]>([])
+const editingID = ref<number | null>(null);
 
 const searchQuery = ref('');
 const searching = ref(false);
@@ -47,6 +49,15 @@ const showModal = ref(false);
 const modalfunction = ref<string | null>(null);
 const userStore = useUserStore();
 // Form 
+const editForm = ref<Users>({
+  id: 0,
+  name: '',
+  email: '',
+  is_active: '',
+  role_id: 0,
+  branch_id: 0,
+  created_by: userStore.selectedUser?.id ?? 0,
+});
 
 const form  = ref<UsersPayload> ({
   
@@ -81,7 +92,20 @@ function openUserModal() {
         created_by: userStore.selectedUser?.id ?? 0,
         };
 }
-
+function openEditUserModal(user: User) {
+  showModal.value = true;
+  modalfunction.value = 'editUser';
+  console.log('Editing user:', user);
+  // Populate the form with the selected user's data
+  editingID.value = user.id;
+  editForm.value.id = editingID.value;
+  editForm.value.name = user.name;
+  editForm.value.email = user.email;
+  editForm.value.is_active = user.is_active;
+  editForm.value.role_id = user.role_id ?? 0;
+  editForm.value.branch_id = user.branch_id ?? 0;
+  editForm.value.created_by = userStore.selectedUser?.id ?? 0;
+ }
 
 function closeModal() {
   showModal.value = false;
@@ -112,11 +136,40 @@ const createUser = async () => {
 
     const response = await axiosInstance.post('/users', form.value)
     console.log('User created:', response.data)
+    
     // Optionally, you can fetch the updated list of users after creating a new user
     await fetchUsers()
-    closeModal() // Close the modal after successful creation
+    closeModal() 
+     Swal.fire({
+      title: "User Added",
+      text: "The user has been added successfully. The Password will be sent to the user email.",
+      icon: "success",
+    });
+    // Close the modal after successful creation
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Failed to create user'
+  }
+}
+
+const editUser = async () => {
+  try {
+    if (editingID.value === null) {
+      throw new Error('No user selected for editing')
+    }
+
+    const response = await axiosInstance.put(`/users/${editingID.value}`, editForm.value)
+    console.log('User updated:', response.data)
+       
+    // Optionally, you can fetch the updated list of users after editing a user
+    await fetchUsers()
+    closeModal() // Close the modal after successful update
+     Swal.fire({
+      title: "User Updated",
+      text: "The user has been updated successfully.",
+      icon: "success",
+    });
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to update user'
   }
 }
 
@@ -250,7 +303,7 @@ onMounted(() => {
                                         </div>
                                       </td>
                                       <td class="px-6 py-4">
-                                        <a href="#" class="font-medium text-fg-brand hover:underline">Edit user</a>
+                                        <a  @click="openEditUserModal(user)" class="font-medium cursor-pointer text-fg-brand hover:underline">Edit user</a>
                                       </td>
                                     </tr>
                                   </tbody>
@@ -365,7 +418,7 @@ onMounted(() => {
                   </button>
                   <button
                     @click="createUser"
-                    :!disabled="isFormValid"
+                    :disabled="!isFormValid"
                     class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
                     Save User
                   </button>
@@ -374,8 +427,120 @@ onMounted(() => {
 
         </div>
       </div>
+        <div
+        v-if="showModal && modalfunction === 'editUser'"
+        class="fixed inset-0 z-50 flex items-center justify-center">
+                <div
+                class="fixed inset-0 bg-black/50 transition-opacity"
+                @click="closeModal">
+              </div>
+                 <!-- Backdrop -->
+        <div
+          class="fixed inset-0 bg-black/50 transition-opacity"
+          @click="closeModal">
+        </div>
 
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
 
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">Edit User</h3>
+           
+            </div>
+            <button
+              @click="closeModal"
+              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form -->
+          
+          <div class="space-y-4">
+
+            <!-- Date (read-only) -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">User Name</label>
+              <input
+              v-model="editForm.name"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">User Email</label>
+              <input
+              v-model="editForm.email"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+             <div>
+             
+              <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+              <select
+                v-model="editForm.role_id"
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Role</option>
+                <option class="rounded-lg" v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id">
+                  {{ roleBox.role_name || null}}
+                </option>
+                 
+               
+              </select>
+
+             
+            </div>
+            
+            <div>
+             
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+              <select
+                v-model="editForm.branch_id"
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Branch</option>
+                <option class="rounded-lg" v-for="branch in branches" key="branch.id" :value="branch.id"> 
+                  {{ branch.branch_name || null}}
+                </option>
+                 
+               
+              </select>
+
+             
+            </div>
+            <div>
+                 <label class="block text-sm font-medium text-gray-700 mb-1">User Status</label>
+              <select
+                v-model="editForm.is_active"
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Status</option>
+                <option class="rounded-lg" v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                  {{ slot.label }}
+
+                </option>
+                 
+               
+              </select>
+            </div>
+             <div class="flex justify-end gap-3 mt-6">
+                  <button
+                    @click="closeModal"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                  </button>
+                  <button
+                    @click="editUser"
+                    :disabled="!isFormValid"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save User
+                  </button>
+              </div>
+          </div> 
+
+        </div>
+        </div>
       </Teleport>
 </template>
 
