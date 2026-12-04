@@ -1,3 +1,197 @@
+<script setup lang="ts">
+import axiosInstance from '@/lib/axios';
+    import { computed } from '@vue/reactivity';
+import {  ref,onMounted,watch,provide } from 'vue';
+import { doctorsService } from '@/services/doctorService';
+import type { Doctors, DoctorsPayload } from '@/types/doctors';
+import { useUserStore } from '@/stores/userStore';
+import Swal from 'sweetalert2';
+
+
+interface Doctor {
+    id: number;
+    doctor_name: string;
+    doctor_email: string;
+    doctor_phone: string;
+    branch_id: number;
+    branch_desc: string;
+    is_active: string;
+    created_by: number;
+}
+interface Branches{
+    id: number
+    branch_name: string
+}
+
+const unwrap = <T,>(payload: any): T[] => {
+  const list = Array.isArray(payload) ? payload : payload?.data
+  return Array.isArray(list) ? list.filter(Boolean) : []
+}
+const doctors = ref<Doctors[]>([]);
+const branches = ref<Branches[]>([])
+const searchQuery = ref('');
+const searching = ref(false);
+const loading = ref<boolean>(true);
+const error = ref<string | null>(null);
+const showModal = ref(false);
+const modalfunction = ref<string | null>(null);
+const editingID = ref<number | null>(null);
+const userStore = useUserStore();
+
+//
+
+
+// User Initials as picture // 
+const isFormValid = computed(() => {
+    return (
+        form.value.doctor_name.trim() !== '' &&
+        form.value.doctor_email.trim() !== '' &&
+        form.value.doctor_phone.trim() !== '' &&
+        form.value.branch_id > 0
+    );
+});
+const getInitials = (name: string): string => {
+    return name
+        .trim()
+        .split(/\s+/)
+        .map(word => word[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()
+}
+const statusOptions = [
+  { value: '1', label: 'Active' },
+  { value: '0', label: 'Inactive' },
+]
+
+const form = ref<DoctorsPayload>({
+    doctor_name: '',
+    doctor_email: '',
+    doctor_phone: '',
+    branch_id: 0,
+    is_active: 'active',
+    created_by: userStore.selectedUser?.id || 0,
+});
+
+function closeModal() {
+  showModal.value = false;
+  modalfunction.value = null;
+}
+function openAddDoctorModal() {
+    
+  showModal.value = true;
+  modalfunction.value = 'addDoctor';
+  form.value = {
+        doctor_name: '',
+        doctor_email: '',
+        doctor_phone: '',
+        branch_id: 0,
+        is_active: 'active',
+        created_by: userStore.selectedUser?.id || 0,
+        };
+}
+
+function openEditDoctorModal(doctor: Doctors) {
+  showModal.value = true;
+  modalfunction.value = 'editDoctor';
+  editingID.value = doctor.id;
+  form.value = {
+    doctor_name: doctor.doctor_name,
+    doctor_email: doctor.doctor_email,
+    doctor_phone: doctor.doctor_phone,
+    branch_id: doctor.branch_id,
+    is_active: doctor.is_active,
+    created_by: userStore.selectedUser?.id || 0,
+  };
+}
+
+const createDoctor = async () => {
+  try {
+    
+    form.value.created_by = userStore.selectedUser?.id || 0; // Ensure created_by is set
+   
+    const response = await axiosInstance.post('/doctors', form.value)
+    
+    
+    // Optionally, you can fetch the updated list of doctors after creating a new doctor
+    await fetchDoctors()
+    closeModal() 
+     Swal.fire({
+      title: "Doctor Added",
+      text: "The doctor has been added successfully.",
+      icon: "success",
+    });
+    // Close the modal after successful creation
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to create doctor'
+  }
+}
+
+const updateDoctor = async () => {
+  if (editingID.value === null) return;
+
+  try {
+    const response = await axiosInstance.put(`/doctors/${editingID.value}`, form.value);
+    // Optionally, you can fetch the updated list of doctors after updating a doctor
+    await fetchDoctors();
+    closeModal(); // Close the modal after successful update
+    Swal.fire({
+      title: "Doctor Updated",
+      text: "The doctor has been updated successfully.",
+      icon: "success",
+    });
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to update doctor';
+  }
+};
+
+const fetchBranches = async () => {
+  try {
+    const response = await axiosInstance.get<Branches[]>('/branches')
+    branches.value = unwrap<Branches>(response.data)
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
+  }
+}
+
+const fetchDoctors = async () => {
+  searching.value = true
+  try {
+    const response = await doctorsService.getAll(1, searchQuery.value.trim());
+    doctors.value = response.data.map((doctor: Doctors) => ({
+      ...doctor,
+      doctor_name: doctor.doctor_name,
+      doctor_email: doctor.doctor_email,
+      doctor_phone: doctor.doctor_phone,
+      branch_id: doctor.branch_id,
+      branch_desc: doctor.branch_desc,
+      is_active: doctor.is_active,
+      created_by: doctor.created_by,
+    }));
+    error.value = null;
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to fetch doctors';
+  } finally {
+    loading.value = false;
+     searching.value = false
+  }
+}
+
+let timer: ReturnType<typeof setTimeout> | null = null 
+
+watch(searchQuery, () => {
+  if (timer) clearTimeout(timer)
+  timer = setTimeout(fetchDoctors,400)
+})
+
+onMounted(() => {
+  fetchDoctors()
+  fetchBranches()
+})
+
+</script>
+
+
 <template>
     
       <div class="pt-8 min-h-screen border-2 border-default border-dashed rounded-base">
@@ -5,7 +199,7 @@
       <div class="content-center justify-center px-6 py-2 ">
             <div class="w-xs flex justify-left content-left  border  border-slate-400 shadow-md rounded-xl h-18 p-6 mx-4 bg-slate-200 ">
                 <h1 class="flex-none mx-2 font-bold">Doctors Management </h1>
-                <button type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
+                <button @click="openAddDoctorModal" type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
                     <svg class="w-6 h-6 text-white-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"/>
                     </svg>
@@ -15,8 +209,47 @@
         </div>
 
       <div class="flex content-center justify-center p-10">
-          
-                     <div class="relative w-full overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
+           <div  v-if="loading"  class="max-w-screen w-screen p-4 border border-black divide-y divide-black rounded-base shadow-xs animate-pulse md:p-6">
+                        <div class="flex items-center justify-between pb-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4">
+                            <div>
+                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                            </div>
+                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                        </div>
+                        <span class="sr-only">Loading...</span>
+                    </div>
+         <p v-else-if="error" style="color: red;">{{ error }}</p>
+
+                     <div v-else class="relative w-full overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
                         <div class="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 p-4">
                             <!-- Dropdown menu -->
                             <!-- <div>
@@ -55,10 +288,13 @@
                                 <tr>
                                     
                                     <th scope="col" class="px-6 py-3 font-medium">
-                                        Name
+                                       Doctor Name
                                     </th>
                                     <th scope="col" class="px-6 py-3 font-medium">
-                                        Position
+                                        Email
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 font-medium">
+                                        Phone
                                     </th>
                                     <th scope="col" class="px-6 py-3 font-medium">
                                         Status
@@ -69,28 +305,35 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr class="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
-                                   
-                                    <th scope="row" class="flex items-center px-6 py-4 text-heading whitespace-nowrap">
-                                        <img class="w-10 h-10 rounded-full" src="" alt="Jese image">
-                                        <div class="ps-3">
-                                            <div class="text-base font-semibold">Neil Sims</div>
-                                            <div class="font-normal text-body">neil.sims@flowbite.com</div>
-                                        </div>  
-                                    </th>
-                                    <td class="px-6 py-4">
-                                        React Developer
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center">
-                                            <div class="h-2.5 w-2.5 rounded-full bg-success me-2"></div> Online
+                               <tr v-for="doctor in doctors" :key="doctor.id" class="bg-neutral-primary-soft border-b border-default hover:bg-neutral-secondary-medium">
+                                        <th scope="row" class="flex items-center px-6 py-4 text-heading whitespace-nowrap">
+                                            <div class="inline-flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full dark:bg-gray-600 shrink-0">
+                                                <span class="font-medium text-gray-600 dark:text-gray-300">
+                                                    {{ getInitials(doctor.doctor_name) }}
+                                                </span>
+                                            </div>
+                                            <div class="ps-3">
+                                                <div class="text-base font-semibold">{{ doctor.doctor_name }}</div>
+                                                
+                                            </div>
+                                        </th>
+                                        <td class="px-6 py-4">
+                                            {{ doctor.doctor_email }}
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            {{ doctor.doctor_phone }}
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                            <div v-if="doctor.is_active === '1'" class="h-2.5 w-2.5 rounded-full bg-success me-2"></div>
+                                            <div v-else class="h-2.5 w-2.5 rounded-full bg-red-500 me-2"></div>
+                                            {{ doctor.is_active === '1' ? 'Active' : 'Inactive' }}
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <a href="#" class="font-medium text-fg-brand hover:underline">Edit user</a>
-                                    </td>
-                                </tr>
-                                
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <a href="#" @click="openEditDoctorModal(doctor)" class="font-medium text-fg-brand hover:underline">Edit user</a>
+                                        </td>
+                                    </tr>
                             </tbody>
                         </table>
                     </div>
@@ -99,4 +342,202 @@
           </div>
       </div>
   
+    <Teleport to="body">
+       <div
+        v-if="showModal && modalfunction === 'addDoctor'"
+        class="fixed inset-0 z-50 flex items-center justify-center">
+
+        <!-- Backdrop -->
+        <div
+          class="fixed inset-0 bg-black/50 transition-opacity"
+          @click="closeModal">
+        </div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">Add Doctor</h3>
+           
+            </div>
+            <button
+              @click="closeModal"
+              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form -->
+          
+          <div class="space-y-4">
+
+            <!-- Date (read-only) -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Name</label>
+              <input
+              v-model="form.doctor_name"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Email</label>
+              <input
+              v-model="form.doctor_email"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+             <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Phone</label>
+              <input
+                v-model="form.doctor_phone"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+              <select
+                v-model="form.branch_id"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="" disabled>Select Branch</option>
+                <option v-for="branch in branches" :key="branch.id" :value="branch.id">
+                  {{ branch.branch_name }}
+                </option>
+              </select>
+            </div>
+               <div>
+                 <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Status</label>
+              <select
+                v-model="form.is_active"
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Status</option>
+                <option class="rounded-lg" v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                  {{ slot.label }}
+
+                </option>
+                 
+               
+              </select>
+            </div>
+
+              <div class="flex justify-end gap-3 mt-6">
+                  <button
+                    @click="closeModal"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                  </button>
+                  <button
+                    @click="createDoctor"
+                    :disabled="!isFormValid"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save Doctor
+                  </button>
+              </div>
+            </div>
+          </div> 
+
+        </div>
+        <div
+        v-else-if="showModal && modalfunction === 'editDoctor'"
+        class="fixed inset-0 z-50 flex items-center justify-center">
+
+        <!-- Backdrop -->
+        <div
+          class="fixed inset-0 bg-black/50 transition-opacity"
+          @click="closeModal">
+        </div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">Edit Doctor</h3>
+           
+            </div>
+            <button
+              @click="closeModal"
+              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form -->
+          
+          <div class="space-y-4">
+
+            <!-- Date (read-only) -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Name</label>
+              <input
+              v-model="form.doctor_name"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Email</label>
+              <input
+              v-model="form.doctor_email"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+             <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Phone</label>
+              <input
+                v-model="form.doctor_phone"
+                type="text"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+              <select
+                v-model="form.branch_id"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="" disabled>Select Branch</option>
+                <option v-for="branch in branches" :key="branch.id" :value="branch.id">
+                  {{ branch.branch_name }}
+                </option>
+              </select>
+            </div>
+               <div>
+                 <label class="block text-sm font-medium text-gray-700 mb-1">Doctor Status</label>
+              <select
+                v-model="form.is_active"
+                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option class="rounded-lg" value="" disabled>Select Status</option>
+                <option class="rounded-lg" v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
+                  {{ slot.label }}
+
+                </option>
+                 
+               
+              </select>
+            </div>
+
+              <div class="flex justify-end gap-3 mt-6">
+                  <button
+                    @click="closeModal"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                  </button>
+                  <button
+                    @click="updateDoctor"
+                    :disabled="!isFormValid"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save Doctor
+                  </button>
+              </div>
+            </div>
+          </div> 
+
+        </div>
+     
+    </Teleport> 
+
 </template>

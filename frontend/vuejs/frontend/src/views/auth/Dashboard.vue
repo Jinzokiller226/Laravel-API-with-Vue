@@ -32,7 +32,7 @@ const user = ref({
 
 const router = useRouter()
 provide('currentUser', user);
-
+ 
 
 
 const getUser = async() => {
@@ -40,7 +40,7 @@ const getUser = async() => {
         const response = await axiosInstance.get('/user');
         
         user.value = response.data;
-        userStore.setUser(response.data)
+       userStore.setUser(user.value)
         console.log(response.data);
     
     }catch (e){
@@ -110,11 +110,44 @@ const changePassword = async () => {
 };
 
 // ------------------ Change Password ------------------
+// ------------------ Edit Profile ------------------
+  const profileForm = ref({
+  name: '',
+  email: ''
+});
+const profileErrors = ref<Record<string, string[]>>({});
+const profileMessage = ref('');
+const profileLoading = ref(false);
 
+const updateProfile = async () => {
+  profileLoading.value = true;
+  profileErrors.value = {};
+  profileMessage.value = '';
+  try {
+    await axiosInstance.put(`/users/${user.value.id}`, user.value);
+    Swal.fire({
+      title: "Profile Updated",
+      text: "Your profile has been updated successfully.",
+      icon: "success",
+    });
+  } catch (e) {
+    if (e instanceof AxiosError && e.response?.status === 422) {
+      profileErrors.value = e.response.data.errors ?? {};
+    } else if (e instanceof AxiosError && e.response?.status === 401) {
+      router.push('/error401');
+    }
+  } finally {
+    profileLoading.value = false;
+  }
+};
+
+
+
+
+
+// ------------------ Edit Profile ------------------
 getUser();
-onMounted(() => {
-  initFlowbite();
-})
+
 </script>
 <template>
   <!-- Glass needs something colorful behind it: soft gradient + blurred blobs -->
@@ -356,7 +389,9 @@ onMounted(() => {
       </div>
         <div class="flex justify-end gap-3 pt-1">
         
-        <button type="button"
+        <button 
+        @click="updateProfile"
+        type="button"
           class="px-4 py-2 text-sm font-medium text-white rounded-xl bg-indigo-600/90 hover:bg-indigo-600 shadow-md shadow-indigo-500/30 transition">
           Save Details
         </button>
