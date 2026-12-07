@@ -1,3 +1,66 @@
+<script setup lang="ts">
+import axiosInstance from '@/lib/axios';
+import { computed } from '@vue/reactivity';
+import { isAxiosError } from 'axios';
+import {  ref,onMounted,watch } from 'vue';
+import { patientInfoService,  } from '@/services/PatientInfo/patientinfoService';
+import type { PatientInfo ,PatientInfoPayload} from '@/types/PatientModule/patientinfo';
+import {useUserStore} from '@/stores/userStore';
+import Swal from 'sweetalert2';
+
+
+interface Patient {
+     id: number;
+    patient_name: string;
+    patient_address: string;
+    patient_email: string;
+    patient_contact: string;
+    branch_id: number;
+    branch_desc: string;
+    is_active: string;
+    created_by: number;
+}
+
+interface Branches{
+    id: number
+    branch_name: string
+}
+const unwrap = <T,>(payload: any): T[] => {
+  const list = Array.isArray(payload) ? payload : payload?.data
+  return Array.isArray(list) ? list.filter(Boolean) : []
+}
+const doctors = ref<Patient[]>([]);
+const branches = ref<Branches[]>([])
+const searchQuery = ref('');
+const searching = ref(false);
+const loading = ref<boolean>(true);
+const error = ref<string | null>(null);
+const showModal = ref(false);
+const modalfunction = ref<string | null>(null);
+const editingID = ref<number | null>(null);
+const userStore = useUserStore();
+
+const form = ref<PatientInfoPayload>({
+    patient_name: '',
+    patient_address: '',
+    patient_email: '',
+    patient_contact: '',
+    branch_id: 0,
+    is_active: 'active',
+    created_by: userStore.selectedUser?.id || 0,
+});
+const getInitials = (name: string): string => {
+    return name
+        .trim()
+        .split(/\s+/)
+        .map(word => word[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()
+}
+
+</script>
+
 <template>
    
       <div class="pt-8 min-h-screen  rounded-base">
@@ -32,10 +95,13 @@
                                 <tr>
                                     
                                     <th scope="col" class="px-6 py-3 font-medium">
-                                        Name
+                                        Patient Name
                                     </th>
                                     <th scope="col" class="px-6 py-3 font-medium">
-                                        Position
+                                        Patient Address
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 font-medium">
+                                        Branch
                                     </th>
                                     <th scope="col" class="px-6 py-3 font-medium">
                                         Status
@@ -51,19 +117,23 @@
                                     <th scope="row" class="flex items-center px-6 py-4 text-heading whitespace-nowrap">
                                         
                                         <div class="ps-3">
-                                            <div class="text-base font-semibold">Neil Sims</div>
-                                            <div class="font-normal text-body">neil.sims@flowbite.com</div>
+                                            <div class="text-base font-semibold">Neil Sims</div>  <!-- Patient Name -->
+                                            <div class="font-normal text-body">neil.sims@flowbite.com</div> <!-- Patient Contact -->
                                         </div>  
                                     </th>
                                     <td class="px-6 py-4">
-                                        React Developer
+                                        React Developer <!-- Patient Address -->
                                     </td>
                                     <td class="px-6 py-4">
+                                        React Developer <!-- Branch -->
+                                    </td>
+                                    <td class="px-6 py-4"> <!-- Patient Active -->
                                         <div class="flex items-center">
                                             <div class="h-2.5 w-2.5 rounded-full bg-success me-2"></div> Online
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-6 py-4"> 
+                                        <a href="#" class="font-medium text-fg-brand hover:underline">View Profile</a> |
                                         <a href="#" class="font-medium text-fg-brand hover:underline">Edit user</a>
                                     </td>
                                 </tr>

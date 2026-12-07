@@ -18,7 +18,7 @@ const appMenuOpen = ref(
     .includes(route.path)
 )
 
-
+const patientOpen = ref(false)
 onMounted( async ()=> {
   initFlowbite()
   
@@ -251,8 +251,30 @@ getUser();
               <span class="ms-3">Scheduling</span>
             </RouterLink>
           </li>
+          <li>
+            <RouterLink
+              class="group flex items-center px-3 py-2 rounded-xl text-slate-700 transition-all duration-200 hover:bg-white/60 hover:text-indigo-700 hover:shadow-sm"
+              exact-active-class="!bg-white/80 !text-indigo-700 shadow-sm ring-1 ring-white"
+              to="/dashboard">
+              <!-- calendar icon (was a duplicate of the dashboard icon) -->
+              <svg class="shrink-0 w-5 h-5 transition duration-200 group-hover:scale-110" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h16m-8-3V4M7 7V4m10 3V4M5 20h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Zm3-7h.01v.01H8V13Zm4 0h.01v.01H12V13Zm4 0h.01v.01H16V13Zm-8 4h.01v.01H8V17Zm4 0h.01v.01H12V17Zm4 0h.01v.01H16V17Z"/></svg>
+              <span class="ms-3">POS</span>
+            </RouterLink>
+          </li>
 
           <li>
+            <RouterLink
+              class="group flex items-center px-3 py-2 rounded-xl text-slate-700 transition-all duration-200 hover:bg-white/60 hover:text-indigo-700 hover:shadow-sm"
+              exact-active-class="!bg-white/80 !text-indigo-700 shadow-sm ring-1 ring-white"
+              to="/dashboard">
+              <!-- calendar icon (was a duplicate of the dashboard icon) -->
+              <svg class="shrink-0 w-5 h-5 transition duration-200 group-hover:scale-110" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h16m-8-3V4M7 7V4m10 3V4M5 20h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Zm3-7h.01v.01H8V13Zm4 0h.01v.01H12V13Zm4 0h.01v.01H16V13Zm-8 4h.01v.01H8V17Zm4 0h.01v.01H12V17Zm4 0h.01v.01H16V17Z"/></svg>
+              <span class="ms-3">Inventory</span>
+            </RouterLink>
+          </li>
+
+
+          <!-- <li>
             <RouterLink
               class="group flex items-center px-3 py-2 rounded-xl text-slate-700 transition-all duration-200 hover:bg-white/60 hover:text-indigo-700 hover:shadow-sm"
               exact-active-class="!bg-white/80 !text-indigo-700 shadow-sm ring-1 ring-white"
@@ -262,8 +284,49 @@ getUser();
               </svg>
               <span class="ms-3">Patient Record</span>
             </RouterLink>
-          </li>
+          </li> -->
+          <li>
+                <button
+                  type="button"
+                  @click="patientOpen = !patientOpen"
+                  :aria-expanded="patientOpen"
+                  class="flex items-center w-full justify-between px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-indigo-700 group"
+                >
+                  <svg class="w-6 h-5 text-gray-800 dark:text-white hover:bg-neutral-tertiary hover:text-indigo-700" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 6H5m2 3H5m2 3H5m2 3H5m2 3H5m11-1a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/>
+                   </svg>
 
+                  <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">Patients</span>
+                  <svg class="w-5 h-5 transition-transform" :class="{ 'rotate-180': patientOpen }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/></svg>
+                </button>
+
+                <ul v-show="patientOpen" class="py-3 px-3 space-y-2">
+                  <li>
+                    <RouterLink
+                        class="group flex items-center px-3 py-2 rounded-xl text-slate-700 transition-all duration-200 hover:bg-white/60 hover:text-indigo-700 hover:shadow-sm"
+                        exact-active-class="!bg-white/80 !text-indigo-700 shadow-sm ring-1 ring-white"
+                        to="/dashboard/patientlist">
+                        <svg class="shrink-0 w-5 h-5 transition duration-200 group-hover:scale-110" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                          <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                        </svg>
+                        <span class="ms-3">Patient Record</span>
+                      </RouterLink>
+                  </li>
+                  <li>
+                    <RouterLink
+                        class="group flex items-center px-3 py-2 rounded-xl text-slate-700 transition-all duration-200 hover:bg-white/60 hover:text-indigo-700 hover:shadow-sm"
+                        exact-active-class="!bg-white/80 !text-indigo-700 shadow-sm ring-1 ring-white"
+                        to="/dashboard">
+                        <svg class="shrink-0 w-5 h-5 transition duration-200 group-hover:scale-110" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                          <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                        </svg>
+                        <span class="ms-3">Appointment</span>
+                      </RouterLink>
+                  </li>
+                
+                  
+                </ul>
+              </li>
           <li>
             <a href="#" class="group flex items-center px-3 py-2 rounded-xl text-slate-700 transition-all duration-200 hover:bg-white/60 hover:text-indigo-700 hover:shadow-sm">
               <svg class="shrink-0 w-5 h-5 transition duration-200 group-hover:scale-110" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 13h3.439a.991.991 0 0 1 .908.6 3.978 3.978 0 0 0 7.306 0 .99.99 0 0 1 .908-.6H20M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M4 13l2-9h12l2 9M9 7h6m-7 3h8"/></svg>
@@ -342,7 +405,7 @@ getUser();
      <Teleport to="body">
   <div id="drawer-profile"
     class="fixed top-0 right-0 z-[70] h-screen w-96 max-w-full p-5 overflow-y-auto transition-transform translate-x-full
-           rounded-l-3xl border-l border-y border-white/60 bg-white/30 backdrop-blur-2xl
+           rounded-l-3xl border-l border-y border-white/60 bg-black/5 backdrop-blur-2xl
            shadow-[-8px_0_32px_rgba(31,38,135,0.18)]"
     tabindex="-1" aria-labelledby="drawer-profile-label">
 
@@ -397,7 +460,7 @@ getUser();
         </button>
       </div>
       <!-- Separator -->
-      <div class="my-6 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent"></div>
+      <div class="my-6 h-px bg-gradient-to-r from-indigo-500  to-slate-500"></div>
 
 
       <div class="flex items-center gap-3 mb-4">

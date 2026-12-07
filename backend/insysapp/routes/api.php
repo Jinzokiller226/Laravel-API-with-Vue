@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\BranchController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\DoctorController;
+use App\Http\Controllers\Api\PatientInfoController;
 
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
     return $request->user();
@@ -50,3 +51,13 @@ Route::apiResource('users', UserController::class);
     Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('doctors', DoctorController::class)->only(['store', 'update', 'destroy']);
        });
+
+// Route Patient_Record
+     Route::apiResource('patient-info', PatientInfoController::class)->only(['show'] );
+    Route::middleware('auth:sanctum')->get('/patient-info', [PatientInfoController::class, 'index']);
+    // Protected
+    Route::middleware('auth:sanctum')->group(function () {
+            Route::apiResource('patient-info', PatientInfoController::class)->only(['store', 'update', 'destroy']);
+       });
+
+       
