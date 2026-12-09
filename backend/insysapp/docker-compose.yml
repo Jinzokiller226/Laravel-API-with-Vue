@@ -1,0 +1,52 @@
+services:
+  # Laravel Backend Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: laravel_backend
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      # Mounts your local code into the container so changes reflect live
+      - .:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: insysapp
+      DB_USERNAME: clinic_db
+      DB_PASSWORD: 12345
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+  # Local MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: laravel_mysql
+    restart: unless-stopped
+    ports:
+      # Exposes MySQL to your host machine (for TablePlus, DBeaver, etc.)
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: laravel_db
+      MYSQL_USER: laravel_user
+      MYSQL_PASSWORD: secret_password
+      MYSQL_ROOT_PASSWORD: root_secret_password
+    volumes:
+      # Persists database data even when containers are stopped/removed
+      - dbdata:/var/lib/mysql
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  dbdata:
