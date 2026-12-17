@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Http\Resources\UserResource;
+use  App\Http\Controllers\Api\UserAccessController ;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\WelcomeEmail;
@@ -65,16 +66,15 @@ class UserController extends Controller
             $validate = $request->validate([
                 'name'       => 'required|string|max:255',
                 'email'      => 'required|email|unique:users',
-                'is_active'  => 'nullable|string',
-                'role_id'    => 'nullable|int',
-                'branch_id'  => 'nullable|int',
+                
                
             ]);
 
             $validate['password'] = Hash::make($tempPassword);
-
+           
             $user = User::create($validate);
-
+             $user->assignRole('Admin');
+             
             Mail::to($user->email)->queue(new WelcomeEmail($user, $tempPassword));
         return new UserResource($user);
     }
@@ -84,8 +84,8 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        //  return new UserResource($user);
-        return new UserResource($user->load(['role', 'branch']));
+         return new UserResource($user);
+        // return new UserResource($user->load(['role', 'branch']));
     }
 
     /**

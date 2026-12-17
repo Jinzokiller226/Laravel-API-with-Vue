@@ -12,9 +12,9 @@ class Roles extends Model
 {
      protected $fillable = [
         'role_name',
-        'role_description',
-        'role_data',
-        'created_by',
+        'guard_name',
+        'created_at',
+        'updated_at',
         
 
     ];

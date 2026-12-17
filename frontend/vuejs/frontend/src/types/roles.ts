@@ -1,16 +1,14 @@
 export interface Roles{
     id: number;
-    role_name: string;
-    role_description: string;
-    role_data: string;
+    name: string;
+    permission:string; 
      created_by: number;
 }
 
 export interface RolesPayload{
    
-    role_name: string;
-    role_description: string;
-    role_data: string;
+    name: string;
+    permission:string; 
     created_by:number;
 
 }

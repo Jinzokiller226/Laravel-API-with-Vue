@@ -9,9 +9,10 @@ import Swal from 'sweetalert2';
 
 interface Role {
   id: number
-  role_name: string
-  role_description: string
-  role_data: string
+  name: string
+  permission: string
+
+ 
  
 }
 
@@ -19,9 +20,8 @@ interface Role {
 
 const isFormValid = computed(() => {
   
-  return roles.value.some((role) => role.role_name) 
-  && roles.value.some((role) => role.role_description) 
-  && roles.value.some((role) => role.role_data)
+  return roles.value.some((role) => role.name) 
+ 
  
 });
 
@@ -49,10 +49,8 @@ function openAddRolesModal() {
   modalfunction.value = 'addRole';
   // console.log('Current User:' + (userStore.selectedUser?.id ?? 'Unknown'));
     form.value = {
-      
-          role_name: '',
-          role_description: '',
-          role_data: '',
+          name: '',
+          permission: '',
            created_by: 0,
         };
 }
@@ -60,18 +58,16 @@ function openAddRolesModal() {
 // Form data for adding a new role
  const form  = ref<RolesPayload> ({
   
-  role_name: '',
-  role_description: '',
-  role_data: '',
+  name: '',
+  permission: '',
   created_by: userStore.selectedUser?.id ?? 0,
  }); 
 
  const editForm = ref<Roles> ({
   
   id:0,
-  role_name: '',
-  role_description: '',
-   role_data: '',
+  name: '',
+  permission: '',
     created_by: userStore.selectedUser?.id ?? 0,
  });
 
@@ -82,9 +78,8 @@ function openAddRolesModal() {
   // Populate the form with the selected role's data
   editingID.value = role.id;
   editForm.value.id = editingID.value;
-  editForm.value.role_name = role.role_name;
-  editForm.value.role_description = role.role_description;
- editForm.value.role_data = role.role_data;
+  editForm.value.name = role.name;
+
  editForm.value.created_by = userStore.selectedUser?.id ?? 0;
  }
 
@@ -100,9 +95,8 @@ function openAddRolesModal() {
         // Reset the form after successful submission
         form.value = {
            
-          role_name: '',
-          role_description: '',
-          role_data: '',
+          name: '',
+          permission: '',
           created_by: 0,
         };
         closeModal();
@@ -127,9 +121,8 @@ function openAddRolesModal() {
         // Reset the form after successful submission
         form.value = {
            
-          role_name: '',
-          role_description: '',
-          role_data: '',
+          name: '',
+          permission: '',
           created_by: 0,
         };
         closeModal();
@@ -157,10 +150,7 @@ const fetchRoles = async () => {
     const response = await rolesService.getAll(1, searchQuery.value.trim());
     roles.value = response.data.map((role: Roles) => ({
       ...role,
-      role_name: role.role_name,
-      role_description: role.role_description,
-      is_admin: false,
-      is_employee: false,
+      name: role.name,
       created_by: 0,
     }));
     error.value = null;
@@ -286,12 +276,7 @@ onMounted(() => {
                                     <th scope="col" class="px-6 py-3 font-medium">
                                         Role Name
                                     </th>
-                                    <th scope="col" class="px-6 py-3 font-medium">
-                                        Description
-                                    </th>
-                                    <th scope="col" class="px-6 py-3 font-medium">
-                                        Status
-                                    </th>
+                                   
                                     <th scope="col" class="px-6 py-3 font-medium">
                                         Action
                                     </th>
@@ -303,20 +288,11 @@ onMounted(() => {
                                     <th scope="row" class="flex items-center px-6 py-4 text-heading whitespace-nowrap">
                                         
                                         <div class="ps-3">
-                                            <div class="text-base font-semibold">{{ role.role_name }}</div>
+                                            <div class="text-base font-semibold">{{ role.name }}</div>
                                             <!-- <div class="font-normal text-body">{{ role.role_description }}</div> -->
                                         </div>  
                                     </th>
-                                    <td class="px-6 py-4">
-                                        <!-- React Developer -->  {{ role.role_description }}
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center">
-                                            <div v-if="role.role_data === 'active'" class="h-2.5 w-2.5 rounded-full bg-success me-2"></div>
-                                            <div v-else class="h-2.5 w-2.5 rounded-full bg-red-500 me-2"></div>
-                                            {{ role.role_data === 'active' ? 'Active' : 'Inactive' }}
-                                        </div>
-                                    </td>
+                                    
                                     <td class="px-6 py-4">
                                         <a @click="openEditRolesModal(role)"  class="font-medium text-fg-brand hover:underline">Edit role</a>
                                     </td>
@@ -369,31 +345,27 @@ onMounted(() => {
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Role Name</label>
               <input
-              v-model="form.role_name"
+              v-model="form.name"
                 type="text"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Role Description</label>
-              <input
-              v-model="form.role_description"
-                type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
-            </div>
-             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Role Status</label>
               <select
-                v-model="form.role_data"
+                v-model="form.permission"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="" disabled>Select Status</option>
-                <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
-                  {{ slot.label }}
-
-                </option>
-                 
-               
+              <option value="admin" >Super Admin</option>
+              <option value="branch_manager" >Branch Manager</option>
+               <option value="Receptionist" >Receptionist</option>
+               <option value="Doctor" >Optometrist</option>
+               <option value="Cashier" >Cashier</option>
+               <option value="Lab_Staff" >Inventory Staff</option>
+                <option value="Lab_Tech" >Laboratory Technician</option>
+                 <option value="Rel_Staf" >Releasing Staff</option>
               </select>
-
+            </div>
+             <div>
               <div class="flex justify-end gap-3 mt-6">
                   <button
                     @click="closeModal"
@@ -447,21 +419,15 @@ onMounted(() => {
                     <div>
                       <label class="block text-sm font-medium text-gray-700 mb-1">Role Name</label>
                       <input
-                      v-model="editForm.role_name"
+                      v-model="editForm.name"
                         type="text"
                         class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
                     </div>
-                    <div>
-                      <label class="block text-sm font-medium text-gray-700 mb-1">Role Description</label>
-                      <input
-                      v-model="editForm.role_description"
-                        type="text"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
-                    </div>
+                    
                     <div>
                       <label class="block text-sm font-medium text-gray-700 mb-1">Role Status</label>
                       <select
-                        v-model="editForm.role_data"
+                        v-model="editForm.permission"
                         class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="" disabled>Select Status</option>
                         <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">

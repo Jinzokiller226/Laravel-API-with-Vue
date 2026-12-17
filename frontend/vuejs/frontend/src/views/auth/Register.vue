@@ -2,8 +2,9 @@
 import axiosInstance from '@/lib/axios';
 import { AxiosError } from 'axios';
 import { reactive } from 'vue';
+import { useRoute, useRouter } from 'vue-router'
 // import { P } from 'vue-router/dist/index-D7ja2BKs.js';
-
+const router = useRouter()
 interface RegisterForm{
     name: string;
     email: string;
@@ -36,6 +37,7 @@ const register = async (payload: RegisterForm) => {
         errors.name = [];
         errors.email = [];
         // errors.password = [];
+        router.push('/login');
 
     }
     catch(e){

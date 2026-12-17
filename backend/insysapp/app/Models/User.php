@@ -7,6 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Spatie\Permission\Traits\HasRoles;
+use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,13 +22,14 @@ use App\Models\Branch;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasRoles, HasApiTokens ;
 
     /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
      */
+     protected $guard_name = 'web';
 
     protected $fillable = [
         'name',
@@ -38,6 +41,15 @@ class User extends Authenticatable
         
     ];
 
+    public function role(): BelongsTo
+{
+    return $this->belongsTo(Roles::class, 'role_id');
+}
+
+public function branch(): BelongsTo
+{
+    return $this->belongsTo(Branch::class, 'branch_id');
+}
     protected $hidden = [
         'password',
         'remember_token',
@@ -52,13 +64,5 @@ class User extends Authenticatable
         ];
     }
 
-     public function role(): BelongsTo
-    {
-        return $this->BelongsTo(Roles::class,'role_id');
-
-    }
-    public function branch(): BelongsTo
-    {
-        return $this->BelongsTo(Branch::class,'branch_id');
-    }
+    
 }

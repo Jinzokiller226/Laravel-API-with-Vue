@@ -9,6 +9,10 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
+
+     public function shouldRun(): bool {
+        return false;
+    }
     public function up(): void
     {
         //
