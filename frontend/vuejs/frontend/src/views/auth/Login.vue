@@ -2,7 +2,7 @@
 import axiosInstance from '@/lib/axios';
 import { FormKitNode } from '@formkit/core';
 import { AxiosError } from 'axios';
-// import { reactive } from 'vue';
+import { onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
@@ -35,10 +35,10 @@ interface LoginForm{
 const login = async (payload: LoginForm, node?: FormKitNode) => {
     
    
-   await axiosInstance.get('/sanctum/csrf-cookie', {
-        baseURL: "http://localhost:8000",
+//    await axiosInstance.get('/sanctum/csrf-cookie', {
+//         baseURL: "http://localhost:8000",
 
-        });
+//         });
       
     try{
         await axiosInstance.post('/login' ,payload ); 
@@ -54,7 +54,14 @@ const login = async (payload: LoginForm, node?: FormKitNode) => {
     }
 
 };
-
+onMounted(async () => {
+  try {
+    // Ensure a fresh CSRF cookie is ready
+    await axiosInstance.get('http://localhost:8000/sanctum/csrf-cookie');
+  } catch (error) {
+    console.error(error);
+  }
+});
 
 
 

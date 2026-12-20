@@ -10,6 +10,7 @@ use  App\Http\Controllers\Api\UserAccessController ;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\WelcomeEmail;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -71,9 +72,18 @@ class UserController extends Controller
             ]);
 
             $validate['password'] = Hash::make($tempPassword);
-           
+            $validate['is_active'] = 1;
+            $validate['role_id'] = $request['role_id'];
+            $validate['branch_id'] = $request['branch_id'];
+
+
             $user = User::create($validate);
-             $user->assignRole('Admin');
+            $role = !empty($validate['role_id'])
+            ? Role::findById($validate['role_id'])
+            : Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+            
+            $user->assignRole($role);
+
              
             Mail::to($user->email)->queue(new WelcomeEmail($user, $tempPassword));
         return new UserResource($user);

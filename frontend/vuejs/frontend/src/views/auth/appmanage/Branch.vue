@@ -143,6 +143,7 @@ const createBranch = async () => {
 const fetchBranch = async () => {
   searching.value = true
   try {
+    
     const response = await branchesService.getAll(1, searchQuery.value.trim());
     
     branch.value = response.data.map((branch: Branches) => ({

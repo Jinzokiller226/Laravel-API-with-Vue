@@ -3,20 +3,22 @@
 
 import axiosInstance from '@/lib/axios';
 import { AxiosError } from 'axios';
-import { onMounted, ref, provide } from 'vue';
+import { onMounted, ref, provide,computed } from 'vue';
 import { initFlowbite } from 'flowbite';
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore';
+import { storeToRefs } from 'pinia'
 import Swal from 'sweetalert2';
+import { ComputedRefSymbol } from '@vue/reactivity';
 
 
 const route = useRoute()
 const userStore = useUserStore()
-
-const appMenuOpen = ref(
-  ['/dashboard/roles', '/dashboard/users', '/dashboard/doctors', '/dashboard/category', '/dashboard/branch']
-    .includes(route.path)
-)
+const { loggedUser, roles, permissions } = storeToRefs(userStore)
+// const appMenuOpen = ref(
+//   ['/dashboard/roles', '/dashboard/users', '/dashboard/doctors', '/dashboard/category', '/dashboard/branch']
+//     .includes(route.path)
+// )
 
 const patientOpen = ref(false)
 onMounted( async ()=> {
@@ -27,21 +29,33 @@ onMounted( async ()=> {
 const user = ref({
     id: 0,
     name: "",
-    email: ""
+    email: "",
+    role_id: "",
+    branch_id: ""
+
 });
+
 
 const router = useRouter()
 provide('currentUser', user);
- 
+const sidebarRoleID = computed(() => loggedUser.value?.role_id)
+const sidebarRoleName = computed(() => roles.value[0])
 
 
 const getUser = async() => {
+
+
     try{
         const response = await axiosInstance.get('/user');
-        
+       
         user.value = response.data;
-       userStore.setUser(user.value)
-        console.log(response.data);
+       
+       userStore.setUser( response.data)
+      
+      
+
+      //  console.log(loggedUser.value);
+        
     
     }catch (e){
          if( e instanceof AxiosError && e.response?.status === 401 ){
@@ -59,8 +73,11 @@ const logout = async() => {
            id: 0,
             name: "",
             email: "",
+              role_id: "",
+            branch_id: ""
           
         };
+         userStore.clearUser;
         router.push('/login');
     
     }catch (e){
@@ -146,7 +163,12 @@ const updateProfile = async () => {
 
 
 // ------------------ Edit Profile ------------------
+onMounted(() => {
+    userStore.clearUser;
 getUser();
+
+});
+
 
 </script>
 <template>
@@ -193,6 +215,9 @@ getUser();
                   </p>
                   <p class="text-sm text-slate-500 truncate" role="none">
                     {{user.email}}
+                  </p>
+                  <p class="text-sm text-slate-500 truncate" role="none">
+                    {{sidebarRoleName}}
                   </p>
                 </div>
                 <ul class="p-2 text-sm text-slate-700 font-medium" role="none">

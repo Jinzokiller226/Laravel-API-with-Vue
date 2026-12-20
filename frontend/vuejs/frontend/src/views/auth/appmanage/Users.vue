@@ -20,7 +20,7 @@ interface User {
 
 interface Roles{
     id: number
-    role_name: string
+    name: string
 }
 interface Branches{
     id: number
@@ -82,6 +82,8 @@ function openUserModal() {
     
   showModal.value = true;
   modalfunction.value = 'addUser';
+    fetchRoles();
+    fetchBranches();
     form.value = {
       
         name: '',
@@ -173,17 +175,29 @@ const editUser = async () => {
   }
 }
 
+const user_brach_id = computed(() => userStore.loggedUser?.branch_id);
+ const checkRole = computed(() => userStore.loggedUser?.role_id)
 
-const fetchUsers = async () => {
+const fetchUsers = async (branchId?: number | string) => {
+  loading.value = true
   try {
+
   // const response = await axiosInstance.get('/users')
   //   users.value = unwrap<User>(response.data)
-
+    // console.log(userStore.selectedUser?.id)
+     const response = await axiosInstance.get<ApiResponse<User[]>>('/users')
+     
+    console.log(checkRole.value)
+    if (checkRole.value != null && Number(checkRole.value) == 1) {
+       users.value = unwrap<User>(response.data)
+    }
+    else{
+      users.value = unwrap<User>(response.data).filter(u => String(u.branch_id)  === String(branchId))
+    }
    
-    const response = await axiosInstance.get<ApiResponse<User[]>>('/users')
-    console.log('API Response:', response.data); // Log the entire response for debugging
-    users.value = unwrap<User>(response.data)
-
+    // console.log('API Response:', response.data); // Log the entire response for debugging
+    
+     
    
 
   } catch (err) {
@@ -193,9 +207,8 @@ const fetchUsers = async () => {
   }
 }
 onMounted(() => {
-  fetchUsers()
-  fetchRoles();
-    fetchBranches();
+  fetchUsers(user_brach_id.value)
+
 
   
 })
@@ -371,7 +384,7 @@ onMounted(() => {
                 class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Role</option>
                 <option class="rounded-lg" v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id">
-                  {{ roleBox.role_name || null}}
+                  {{ roleBox.name || null}}
                 </option>
                  
                
@@ -485,7 +498,7 @@ onMounted(() => {
                 class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Role</option>
                 <option class="rounded-lg" v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id">
-                  {{ roleBox.role_name || null}}
+                  {{ roleBox.name || null}}
                 </option>
                  
                

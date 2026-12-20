@@ -23,7 +23,7 @@ Route::get('/whoami', fn (Request $r) => [
 ]);
 
 Route::apiResource('users', UserController::class);
-Route::middleware(['auth:sanctum', 'role:Admin,web'])->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', 'role:Admin|Branch Manager,web'])->get('/user', function (Request $request) {
     $user = $request->user();
         return response()->json([
         'id' => $user->id,
@@ -45,7 +45,7 @@ Route::middleware(['auth:sanctum', 'role:Admin,web'])->get('/user', function (Re
 Route::apiResource('roles', RoleController::class)->only(['show']);
 
 // Protected (Requires valid Sanctum token AND 'admin' role on the 'sanctum' guard)
-Route::middleware(['auth:sanctum', 'role:Admin,web'])->group(function () {
+Route::middleware(['auth:sanctum', 'role:Admin|Branch Manager,web'])->group(function () {
     Route::get('/roles', [RoleController::class, 'index']);
     Route::apiResource('roles', RoleController::class)->only(['store', 'update', 'destroy']);
 });
@@ -53,27 +53,27 @@ Route::middleware(['auth:sanctum', 'role:Admin,web'])->group(function () {
 // Route Branches
     // Public
     Route::apiResource('branches', BranchController::class)->only(['show'] );
-    Route::middleware('auth:sanctum' , 'role:Admin,web')->get('/branches', [BranchController::class, 'index']);
+    Route::middleware('auth:sanctum' , 'role:Admin|Branch Manager,web')->get('/branches', [BranchController::class, 'index']);
     // Route::middleware('auth:sanctum','role:admin')->get('/branches', [BranchController::class, 'index']);
     // Protected
-    Route::middleware('auth:sanctum' , 'role:Admin,web' )->group(function () {
+    Route::middleware('auth:sanctum' , 'role:Admin|Branch Manager,web' )->group(function () {
             Route::apiResource('branches', BranchController::class)->only(['store', 'update', 'destroy']);
        });
 
 // Route Doctors
     // Public
     Route::apiResource('doctors', DoctorController::class)->only(['show'] );
-    Route::middleware('auth:sanctum' , 'role:Admin,web' )->get('/doctors', [DoctorController::class, 'index']);
+    Route::middleware('auth:sanctum' , 'role:Admin|Branch Manager,web' )->get('/doctors', [DoctorController::class, 'index']);
     // Protected
-    Route::middleware('auth:sanctum' , 'role:Admin,web')->group(function () {
+    Route::middleware('auth:sanctum' , 'role:Admin|Branch Manager,web')->group(function () {
             Route::apiResource('doctors', DoctorController::class)->only(['store', 'update', 'destroy']);
        });
 
 // Route Patient_Record
      Route::apiResource('patient-info', PatientInfoController::class)->only(['show'] );
-    Route::middleware('auth:sanctum', 'role:Admin,web')->get('/patient-info', [PatientInfoController::class, 'index']);
+    Route::middleware('auth:sanctum', 'role:Admin|Branch Manager,web')->get('/patient-info', [PatientInfoController::class, 'index']);
     // Protected
-    Route::middleware('auth:sanctum', 'role:Admin,web')->group(function () {
+    Route::middleware('auth:sanctum', 'role:Admin|Branch Manager,web')->group(function () {
             Route::apiResource('patient-info', PatientInfoController::class)->only(['store', 'update', 'destroy']);
        });
 

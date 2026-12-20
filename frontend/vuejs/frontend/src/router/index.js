@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/stores/userStore'
 import error401 from '@/views/errror401.vue'
 import Register from '@/views/auth/Register.vue'
 import Login from '@/views/auth/Login.vue'
@@ -92,6 +93,7 @@ const router = createRouter({
    
    
   ],
-})
+});
+
 
 export default router

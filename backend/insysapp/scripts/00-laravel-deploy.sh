@@ -13,3 +13,6 @@ php artisan view:cache
 
 echo "Running migrations..."
 php artisan migrate --force
+
+echo "Running Super Admin Seeder"
+php artisan db:seed 

@@ -16,7 +16,7 @@ class RoleController extends Controller
     /**
      * Display a listing of the resource.
      */
-     private const GUARD = 'sanctum';
+     private const GUARD = 'web';
     public function index(Request $request)
 
     {   

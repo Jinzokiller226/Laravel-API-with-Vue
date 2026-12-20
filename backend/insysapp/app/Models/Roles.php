@@ -11,7 +11,7 @@ use App\Models\User;
 class Roles extends Model
 {
      protected $fillable = [
-        'role_name',
+        'name',
         'guard_name',
         'created_at',
         'updated_at',

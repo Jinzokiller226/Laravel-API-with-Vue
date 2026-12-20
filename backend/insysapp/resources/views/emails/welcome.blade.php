@@ -3,7 +3,7 @@
 
 
 
-# Welcome, {{ $user->name }}!
+# Welcome, {{ $user->user_name }}!
 
 Thank you for registering with **{{ config('app.name') }}**. Your account has been created and is ready to use.
 Your temporary password is: {{ $temporaryPassword }}. Please log in and change your password as soon as possible for security reasons.
