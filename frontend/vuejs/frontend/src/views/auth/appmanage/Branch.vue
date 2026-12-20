@@ -6,7 +6,7 @@ import {  ref,onMounted,watch } from 'vue';
 import { branchesService } from '@/services/branchService';
 import type { Branches, BranchesPayload } from '@/types/branches';
 import { useUserStore } from '@/stores/userStore';
-
+import Swal from 'sweetalert2';
 
 interface Branch {
   id: number
@@ -111,6 +111,11 @@ function openEditBranchModal(branch: Branch) {
           created_by: 0,
         };
         closeModal();
+         Swal.fire({
+            title: "Branch Updated",
+            text: "The branch has been update successfully.",
+            icon: "success",
+          });
         fetchBranch(); // Refresh the roles list after editing a role
       } catch (error) {
         console.error('Error updating role:', error);
@@ -134,6 +139,11 @@ const createBranch = async () => {
           created_by: 0,
         };
         closeModal();
+        Swal.fire({
+            title: "Branch Added",
+            text: "The branch has been added successfully.",
+            icon: "success",
+          });
         fetchBranch(); // Refresh the roles list after adding a new Branch
       } catch (error) {
         console.error('Error creating Branch:', error);
@@ -173,7 +183,7 @@ onMounted(() => {
       <div class="pt-8 min-h-screen border-2 border-default border-dashed rounded-base">
         
       <div class="content-center justify-center px-6 py-2 ">
-            <div class="w-xs flex justify-left content-left  border  border-slate-400 shadow-md rounded-xl h-18 p-6 mx-4 bg-slate-200 ">
+            <div class="w-xs flex justify-left content-left  border  border-slate-400 dark:border-white/15 shadow-md rounded-xl h-18 p-6 mx-4 bg-slate-200 dark:bg-slate-900/50 dark:backdrop-blur-xl ">
                 <h1 class="flex-none mx-2 font-bold">Branch Management </h1>
                 <button @click="openAddBranchModal" type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
                     <svg class="w-6 h-6 text-white-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
@@ -185,41 +195,41 @@ onMounted(() => {
         </div>
 
       <div class="flex content-center justify-center p-6">
-        <div  v-if="loading"  class="max-w-screen w-screen p-4 border border-black divide-y divide-black rounded-base shadow-xs animate-pulse md:p-6">
+        <div  v-if="loading"  class="max-w-screen w-screen p-4 border border-black dark:border-white/20 divide-y divide-black rounded-base shadow-xs animate-pulse md:p-6">
                         <div class="flex items-center justify-between pb-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <span class="sr-only">Loading...</span>
                     </div>
@@ -321,17 +331,17 @@ onMounted(() => {
         </div>
 
         <!-- Modal Content -->
-        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+        <div class="relative bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
 
           <!-- Modal Header -->
           <div class="flex items-center justify-between mb-5">
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Add Branch</h3>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100">Add Branch</h3>
            
             </div>
             <button
               @click="closeModal"
-              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              class="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-200 rounded-lg p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800/70">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -344,24 +354,24 @@ onMounted(() => {
 
             <!-- Date (read-only) -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch name</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch name</label>
               <input
               v-model="form.branch_name"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Description</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch Description</label>
               <input
               v-model="form.branch_desc"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
              <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Status</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch Status</label>
               <select
                 v-model="form.is_active"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="" disabled>Select Status</option>
                 <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
                   {{ slot.label }}
@@ -374,7 +384,7 @@ onMounted(() => {
               <div class="flex justify-end gap-3 mt-6">
                   <button
                     @click="closeModal"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 border border-gray-300 dark:border-white/15 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800/60">
                     Cancel
                   </button>
                   <button
@@ -399,17 +409,17 @@ onMounted(() => {
 
 
               <!-- Modal Content -->
-              <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+              <div class="relative bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
 
                   <!-- Modal Header -->
                   <div class="flex items-center justify-between mb-5">
                     <div>
-                      <h3 class="text-lg font-bold text-gray-900">Edit Branch </h3>
+                      <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100">Edit Branch </h3>
                   
                     </div>
                     <button
                       @click="closeModal"
-                      class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+                      class="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-200 rounded-lg p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800/70">
                       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                       </svg>
@@ -420,24 +430,24 @@ onMounted(() => {
                   
                   <div class="space-y-4">
                         <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch name</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch name</label>
               <input
               v-model="editForm.branch_name"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Description</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch Description</label>
               <input
               v-model="editForm.branch_desc"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
              <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch Status</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch Status</label>
               <select
                 v-model="editForm.is_active"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="" disabled>Select Status</option>
                 <option v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
                   {{ slot.label }}
@@ -450,7 +460,7 @@ onMounted(() => {
               <div class="flex justify-end gap-3 mt-6">
                   <button
                     @click="closeModal"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 border border-gray-300 dark:border-white/15 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800/60">
                     Cancel
                   </button>
                   <button

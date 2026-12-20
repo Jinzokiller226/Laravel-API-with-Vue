@@ -58,7 +58,7 @@ const register = async (payload: RegisterForm) => {
 </script>
 <template>
 <div class="RegisterForm">
-   <div class="mx-auto max-w-md overflow-hidden rounded-xl bg-white shadow-md md:max-w-2xl">
+   <div class="mx-auto max-w-md overflow-hidden rounded-xl bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 shadow-md md:max-w-2xl">
     <div class="w-full max-w-sm justify-items-center bg-neutral-primary-soft p-6  shadow-xs  ">
         <img class="max-w-1/2" src="./../../assets/logo.svg" alt="Vue Logo">
     </div>

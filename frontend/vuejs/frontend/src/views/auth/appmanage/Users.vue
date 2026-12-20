@@ -235,7 +235,7 @@ const fetchUsers = async () => {
       <div class="pt-8 min-h-screen border-2 border-default border-dashed rounded-base">
         
       <div class="content-center justify-center px-6 py-2 ">
-            <div class="w-xs flex justify-left content-left  border  border-slate-400 shadow-md rounded-xl h-18 p-6 mx-4 bg-slate-200 ">
+            <div class="w-xs flex justify-left content-left  border  border-slate-400 dark:border-white/15 shadow-md rounded-xl h-18 p-6 mx-4 bg-slate-200 dark:bg-slate-900/50 dark:backdrop-blur-xl ">
                 <h1 class="flex-none mx-2 font-bold">Users Management </h1>
                 <button @click="openUserModal" type="button" class="inline-flex self-center items-center justify-center  text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium shadow-xs rounded-base w-8 h-8 focus:outline-none">
                     <svg class="w-6 h-6 text-white-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
@@ -248,41 +248,41 @@ const fetchUsers = async () => {
 
       <div class="flex content-center justify-center p-10">
           <!-- <p v-if="loading">Loading data...</p> -->
-           <div  v-if="loading"  class="max-w-screen w-screen p-4 border border-black divide-y divide-black rounded-base shadow-xs animate-pulse md:p-6">
+           <div  v-if="loading"  class="max-w-screen w-screen p-4 border border-black dark:border-white/20 divide-y divide-black rounded-base shadow-xs animate-pulse md:p-6">
                         <div class="flex items-center justify-between pb-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <div class="h-2.5 bg-black rounded-full w-24 mb-2.5"></div>
-                                <div class="w-32 h-2 bg-black rounded-full"></div>
+                                <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-24 mb-2.5"></div>
+                                <div class="w-32 h-2 bg-black dark:bg-slate-700 rounded-full"></div>
                             </div>
-                            <div class="h-2.5 bg-black rounded-full w-12"></div>
+                            <div class="h-2.5 bg-black dark:bg-slate-700 rounded-full w-12"></div>
                         </div>
                         <span class="sr-only">Loading...</span>
                     </div>
@@ -356,17 +356,17 @@ const fetchUsers = async () => {
         </div>
 
         <!-- Modal Content -->
-        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+        <div class="relative bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
 
           <!-- Modal Header -->
           <div class="flex items-center justify-between mb-5">
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Add User</h3>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100">Add User</h3>
            
             </div>
             <button
               @click="closeModal"
-              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              class="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-200 rounded-lg p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800/70">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -379,25 +379,25 @@ const fetchUsers = async () => {
 
             <!-- Date (read-only) -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">User Name</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">User Name</label>
               <input
               v-model="form.name"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">User Email</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">User Email</label>
               <input
               v-model="form.email"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
              <div>
              
-              <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Role</label>
               <select
                 v-model="form.role_id"
-                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class=" select-rounded w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Role</option>
                 <option class="rounded-lg" v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id">
                   {{
@@ -412,10 +412,10 @@ const fetchUsers = async () => {
             
             <div>
              
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch</label>
               <select
                 v-model="form.branch_id"
-                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class=" select-rounded w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Branch</option>
                 <option class="rounded-lg" v-for="branch in branches" key="branch.id" :value="branch.id"> 
                   {{ branch.branch_name || null}}
@@ -427,10 +427,10 @@ const fetchUsers = async () => {
              
             </div>
             <div>
-                 <label class="block text-sm font-medium text-gray-700 mb-1">User Status</label>
+                 <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">User Status</label>
               <select
                 v-model="form.is_active"
-                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class=" select-rounded w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Status</option>
                 <option class="rounded-lg" v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
                   {{ slot.label }}
@@ -443,7 +443,7 @@ const fetchUsers = async () => {
              <div class="flex justify-end gap-3 mt-6">
                   <button
                     @click="closeModal"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 border border-gray-300 dark:border-white/15 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800/60">
                     Cancel
                   </button>
                   <button
@@ -471,17 +471,17 @@ const fetchUsers = async () => {
         </div>
 
         <!-- Modal Content -->
-        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+        <div class="relative bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
 
           <!-- Modal Header -->
           <div class="flex items-center justify-between mb-5">
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Edit User</h3>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100">Edit User</h3>
            
             </div>
             <button
               @click="closeModal"
-              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              class="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-200 rounded-lg p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800/70">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -494,25 +494,25 @@ const fetchUsers = async () => {
 
             <!-- Date (read-only) -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">User Name</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">User Name</label>
               <input
               v-model="editForm.name"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">User Email</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">User Email</label>
               <input
               v-model="editForm.email"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
              <div>
              
-              <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Role</label>
               <select
                 v-model="editForm.role_id"
-                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class=" select-rounded w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Role</option>
                 <option class="rounded-lg" v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id">
                   {{ roleBox.name || null}}
@@ -526,10 +526,10 @@ const fetchUsers = async () => {
             
             <div>
              
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch</label>
               <select
                 v-model="editForm.branch_id"
-                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class=" select-rounded w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Branch</option>
                 <option class="rounded-lg" v-for="branch in branches" key="branch.id" :value="branch.id"> 
                   {{ branch.branch_name || null}}
@@ -541,10 +541,10 @@ const fetchUsers = async () => {
              
             </div>
             <div>
-                 <label class="block text-sm font-medium text-gray-700 mb-1">User Status</label>
+                 <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">User Status</label>
               <select
                 v-model="editForm.is_active"
-                class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class=" select-rounded w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Status</option>
                 <option class="rounded-lg" v-for="slot in statusOptions" :key="slot.value" :value="slot.value">
                   {{ slot.label }}
@@ -557,7 +557,7 @@ const fetchUsers = async () => {
              <div class="flex justify-end gap-3 mt-6">
                   <button
                     @click="closeModal"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 border border-gray-300 dark:border-white/15 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800/60">
                     Cancel
                   </button>
                   <button

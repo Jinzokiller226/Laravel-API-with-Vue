@@ -1,6 +1,8 @@
 export interface Roles{
     id: number;
     name: string;
+    branch_id:string;
+
     permission:string; 
      created_by: number;
 }
@@ -8,6 +10,7 @@ export interface Roles{
 export interface RolesPayload{
    
     name: string;
+    branch_id:string;
     permission:string; 
     created_by:number;
 

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+@custom-variant dark (&:where(.dark, .dark *));
 .loginFormTemplate,.RegisterForm{
       width: 100%;
       height: 100%;

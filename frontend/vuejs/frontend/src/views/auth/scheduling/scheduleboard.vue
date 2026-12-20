@@ -106,7 +106,7 @@ function submitSchedule() {
   events.value.push({
     date: scheduleForm.date,
     title: scheduleForm.doctor,
-    color: colorMap[scheduleForm.doctor] || 'bg-gray-100 text-gray-700'
+    color: colorMap[scheduleForm.doctor] || 'bg-gray-100 dark:bg-slate-800/70 text-gray-700 dark:text-slate-200'
   });
 
   showModal.value = false;
@@ -202,14 +202,14 @@ const isFormValid = computed(() => {
 
     <!-- Calendar -->
     <div class="p-4">
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
+      <div class="bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 border border-gray-200 dark:border-white/10 rounded-xl shadow-sm p-5">
 
         <!-- Calendar Header -->
         <div class="flex justify-between items-center mb-6">
           <div class="flex items-center gap-3">
             <button
               @click="changeMonth(-1)"
-              class="border rounded-lg px-3 py-2 hover:bg-gray-100">
+              class="border rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-slate-800/70">
               &larr;
             </button>
 
@@ -219,20 +219,20 @@ const isFormValid = computed(() => {
 
             <button
               @click="changeMonth(1)"
-              class="border rounded-lg px-3 py-2 hover:bg-gray-100">
+              class="border rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-slate-800/70">
               &rarr;
             </button>
           </div>
 
           <button
             @click="goToday"
-            class="border rounded-lg px-4 py-2 text-sm hover:bg-gray-100">
+            class="border rounded-lg px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-slate-800/70">
             Today
           </button>
         </div>
 
         <!-- Weekdays -->
-        <div class="grid grid-cols-7 border-b text-center text-sm font-semibold text-gray-500">
+        <div class="grid grid-cols-7 border-b text-center text-sm font-semibold text-gray-500 dark:text-slate-400">
           <div
             v-for="day in weekdays"
             :key="day"
@@ -248,7 +248,7 @@ const isFormValid = computed(() => {
             :key="index"
             class="min-h-28 border-b border-r p-2 transition-colors"
             :class="[
-              day ? 'hover:bg-blue-50 cursor-pointer' : 'bg-gray-50'
+              day ? 'hover:bg-blue-50 cursor-pointer' : 'bg-gray-50 dark:bg-slate-800/60'
             ]"
             @click="day ? openScheduleModal(day) : null">
 
@@ -258,7 +258,7 @@ const isFormValid = computed(() => {
                 class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm"
                 :class="isToday(day)
                   ? 'bg-blue-600 text-white font-bold'
-                  : 'text-gray-700'">
+                  : 'text-gray-700 dark:text-slate-200'">
                 {{ day }}
               </span>
 
@@ -293,17 +293,17 @@ const isFormValid = computed(() => {
         </div>
 
         <!-- Modal Content -->
-        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
+        <div class="relative bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 z-10">
 
           <!-- Modal Header -->
           <div class="flex items-center justify-between mb-5">
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Schedule Appointment</h3>
-              <p class="text-sm text-gray-500 mt-0.5">{{ formattedSelectedDate }}</p>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100">Schedule Appointment</h3>
+              <p class="text-sm text-gray-500 dark:text-slate-400 mt-0.5">{{ formattedSelectedDate }}</p>
             </div>
             <button
               @click="closeModal"
-              class="text-gray-400 hover:text-gray-600 rounded-lg p-1.5 hover:bg-gray-100">
+              class="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-200 rounded-lg p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800/70">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -315,20 +315,20 @@ const isFormValid = computed(() => {
 
             <!-- Date (read-only) -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Date</label>
               <input
                 type="date"
                 v-model="scheduleForm.date"
                 readonly
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600 text-sm" />
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 bg-gray-50 dark:bg-slate-800/60 text-gray-600 dark:text-slate-300 text-sm" />
             </div>
 
             <!-- Time Dropdown -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Time</label>
               <select
                 v-model="scheduleForm.time"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="" disabled>Select time</option>
                 <option v-for="slot in timeSlots" :key="slot" :value="slot">
                   {{ slot }}
@@ -338,10 +338,10 @@ const isFormValid = computed(() => {
 
             <!-- Doctor Dropdown -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Doctor</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Doctor</label>
               <select
                 v-model="scheduleForm.doctor"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="" disabled>Select doctor</option>
                 <option v-for="doc in doctors" :key="doc.id" :value="doc.name">
                   {{ doc.name }}
@@ -351,10 +351,10 @@ const isFormValid = computed(() => {
 
             <!-- Branch Dropdown -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Branch</label>
               <select
                 v-model="scheduleForm.branch"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full border border-gray-300 dark:border-white/15 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="" disabled>Select branch</option>
                 <option v-for="b in branches" :key="b.id" :value="b.name">
                   {{ b.name }}
@@ -368,7 +368,7 @@ const isFormValid = computed(() => {
           <div class="flex justify-end gap-3 mt-6">
             <button
               @click="closeModal"
-              class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+              class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-900/75 dark:backdrop-blur-xl dark:border-white/10 border border-gray-300 dark:border-white/15 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800/60">
               Cancel
             </button>
             <button

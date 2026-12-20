@@ -6,7 +6,7 @@
     <title>Error 401</title>
  
 <div class="loginFormTemplate ">
-        <div class=" bg-white shadow-lg rounded-xl p-8 text-center border border-white/60 bg-white/40 backdrop-blur-xl shadow-[0_8px_32px_rgba(31,38,135,0.12)]">
+        <div class=" bg-white shadow-lg rounded-xl p-8 text-center border border-white/60 dark:border-white/10 bg-white/40 dark:bg-slate-900/50 backdrop-blur-xl shadow-[0_8px_32px_rgba(31,38,135,0.12)]">
             <div class="w-auto grid content-center justify-center justify-items-center  py-10 ">
             <img class="max-w-1/2" src="../assets/Insys.png" alt="Vue Logo">
             </div>
@@ -15,10 +15,10 @@
         </div>
 
     
-        <h1 class="text-2xl font-bold text-gray-900 mb-2">Unauthorized Access</h1>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">Unauthorized Access</h1>
         
      
-        <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+        <p class="text-gray-600 dark:text-slate-300 mb-6 text-sm leading-relaxed">
             Sorry, you lack valid authentication credentials to access this resource. Please log in with the correct credentials to continue.
         </p>
 
@@ -30,7 +30,7 @@
           
         </div>
 
-          <div class="mt-8 text-center text-xs text-gray-400">
+          <div class="mt-8 text-center text-xs text-gray-400 dark:text-slate-500">
         Need help? Contact <a href="mailto:brightsightopticalclinic@gmail.com" class="text-indigo-500 hover:underline">support team</a>.
     </div>
 
