@@ -164,7 +164,7 @@ const updateProfile = async () => {
 
 // ------------------ Edit Profile ------------------
 onMounted(() => {
-    userStore.clearUser;
+    
 getUser();
 
 });

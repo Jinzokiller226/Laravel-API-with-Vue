@@ -35,10 +35,10 @@ interface LoginForm{
 const login = async (payload: LoginForm, node?: FormKitNode) => {
     
    
-//    await axiosInstance.get('/sanctum/csrf-cookie', {
-//         baseURL: "http://localhost:8000",
+   await axiosInstance.get('/sanctum/csrf-cookie', {
+        baseURL: "http://localhost:8000",
 
-//         });
+        });
       
     try{
         await axiosInstance.post('/login' ,payload ); 

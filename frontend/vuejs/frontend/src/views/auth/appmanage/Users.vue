@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import axiosInstance from '@/lib/axios';
 import { AxiosError } from 'axios';
-import {  ref,onMounted,computed } from 'vue';
+import {  ref,onMounted,computed,watch } from 'vue';
 import { useUserStore } from '@/stores/userStore';
 import { Users ,UsersPayload, ApiResponse } from '@/types/user';
 import Swal from 'sweetalert2';
-
+import { storeToRefs } from 'pinia'
 interface User {
   id: number
   name: string
@@ -114,23 +114,9 @@ function closeModal() {
   modalfunction.value = null;
 }
 
-const fetchRoles = async () => {
-  try {
-    const response = await axiosInstance.get<Roles[]>('/roles')
-    roles.value = unwrap<Roles>(response.data)
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
-  }
-}
 
-const fetchBranches = async () => {
-  try {
-    const response = await axiosInstance.get<Branches[]>('/branches')
-    branches.value = unwrap<Branches>(response.data)
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
-  }
-}
+
+
 
 const createUser = async () => {
   try {
@@ -175,43 +161,73 @@ const editUser = async () => {
   }
 }
 
-const user_brach_id = computed(() => userStore.loggedUser?.branch_id);
- const checkRole = computed(() => userStore.loggedUser?.role_id)
+const user_branch_id = computed(() => userStore.loggedUser?.branch_id)
+const checkRole = computed(() => userStore.loggedUser?.role_id)
 
-const fetchUsers = async (branchId?: number | string) => {
+
+const fetchRoles = async () => {
+  try {
+    const response = await axiosInstance.get<Roles[]>('/roles')
+    const list = unwrap<Roles>(response.data)
+       if (Number(checkRole.value) === 1) {
+      roles.value = list
+    } else {
+      roles.value = list.filter(
+        u => String(u.id) === String(checkRole.value)
+      )
+    }
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
+  }
+}
+
+const fetchBranches = async () => {
+  try {
+    const response = await axiosInstance.get<Branches[]>('/branches')
+    const list  = unwrap<Branches>(response.data)
+      if (Number(checkRole.value) === 1) {
+      branches.value = list
+    } else {
+      branches.value = list.filter(
+        u => String(u.id) === String(user_branch_id.value)
+      )
+    }
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
+  }
+}
+
+const fetchUsers = async () => {
   loading.value = true
   try {
+    const response = await axiosInstance.get<ApiResponse<User[]>>('/users')
+    const list = unwrap<User>(response.data)
 
-  // const response = await axiosInstance.get('/users')
-  //   users.value = unwrap<User>(response.data)
-    // console.log(userStore.selectedUser?.id)
-     const response = await axiosInstance.get<ApiResponse<User[]>>('/users')
-     
-    console.log(checkRole.value)
-    if (checkRole.value != null && Number(checkRole.value) == 1) {
-       users.value = unwrap<User>(response.data)
+    if (Number(checkRole.value) === 1) {
+      users.value = list
+    } else {
+      users.value = list.filter(
+        u => String(u.branch_id) === String(user_branch_id.value)
+      )
     }
-    else{
-      users.value = unwrap<User>(response.data).filter(u => String(u.branch_id)  === String(branchId))
-    }
-   
-    // console.log('API Response:', response.data); // Log the entire response for debugging
-    
-     
-   
-
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Failed to parse JSON'
   } finally {
     loading.value = false
   }
 }
-onMounted(() => {
-  fetchUsers(user_brach_id.value)
+
+
+
+ watch(
+  () => userStore.loggedUser,
+  (u) => { if (u) fetchUsers() },
+  { immediate: true }
+)
 
 
   
-})
+
 </script>
 
 <template>
@@ -384,7 +400,8 @@ onMounted(() => {
                 class=" select-rounded w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option class="rounded-lg" value="" disabled>Select Role</option>
                 <option class="rounded-lg" v-for="roleBox in roles" key="roleBox.id" :value="roleBox.id">
-                  {{ roleBox.name || null}}
+                  {{
+                    roleBox.name || null}}
                 </option>
                  
                
