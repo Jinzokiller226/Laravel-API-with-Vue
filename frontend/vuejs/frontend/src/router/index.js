@@ -12,6 +12,7 @@ import PatientList from '@/views/auth/patientmanage/PatientList.vue'
 import Category from '@/views/auth/appmanage/Category.vue'
 import Branch from '@/views/auth/appmanage/Branch.vue'
 import ScheduleBoard from '@/views/auth/scheduling/scheduleboard.vue'
+import Appointment from '@/views/auth/patientmanage/Appointment.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,6 +36,11 @@ const router = createRouter({
       name: 'Dashboard',
       component: Dashboard,
       children : [
+        {
+          path:'appointment',
+          name:'appointment',
+          component: Appointment
+        },
         {
           path:'',
           name:'analytics',

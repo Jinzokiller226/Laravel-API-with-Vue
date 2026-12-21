@@ -357,7 +357,7 @@ document.documentElement.classList.toggle('dark', isDarkMode.value);
                     <RouterLink
                         class="group flex items-center px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 transition-all duration-200 hover:bg-white/60 dark:hover:bg-white/10 hover:text-indigo-700 dark:hover:text-indigo-300 hover:shadow-sm"
                         exact-active-class="!bg-white/80 dark:bg-slate-800/80 dark:!bg-white/15 !text-indigo-700 dark:!text-indigo-300 shadow-sm ring-1 ring-white dark:ring-white/20"
-                        to="/dashboard">
+                        to="/dashboard/appointment">
                         <svg class="shrink-0 w-5 h-5 transition duration-200 group-hover:scale-110" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                           <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
                         </svg>
@@ -426,7 +426,7 @@ document.documentElement.classList.toggle('dark', isDarkMode.value);
                     <span class="flex-1 ms-3 whitespace-nowrap">Category</span>
                   </RouterLink>
                 </li>
-                <li>
+                <li v-if="loggedUser?.role_id === 1">
                   <RouterLink to="/dashboard/branch" class="group flex items-center px-3 py-2 rounded-xl transition hover:bg-indigo-50 dark:hover:bg-indigo-500/20 hover:text-indigo-700 dark:hover:text-indigo-300">
                     <svg class="shrink-0 w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                       <path stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 0 1 1-1h11.586a1 1 0 0 1 .707.293l2.414 2.414a1 1 0 0 1 .293.707V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5Z"/>
