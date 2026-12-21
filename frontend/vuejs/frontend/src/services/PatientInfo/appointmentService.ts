@@ -17,7 +17,9 @@ export const appointmentService = {
       }
     });
 
-    const response = await api.get<PaginatedResponse<Appointment>>('/appointments', { params });
+    const response = await api.get<PaginatedResponse<Appointment>>('/appointments',{ params  } );
+    console.log(response.data);
+    
     return response.data;
   },
 

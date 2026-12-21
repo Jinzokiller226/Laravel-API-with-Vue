@@ -8,7 +8,7 @@ use App\Http\Controllers\Api\BranchController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\PatientInfoController;
-
+use App\Http\Controllers\Api\AppointmentController;
 
 
 // Route::get('/users',function (Request $request) {
@@ -76,5 +76,13 @@ Route::middleware(['auth:sanctum', 'role:Admin|Branch Manager,web'])->group(func
     Route::middleware('auth:sanctum', 'role:Admin|Branch Manager,web')->group(function () {
             Route::apiResource('patient-info', PatientInfoController::class)->only(['store', 'update', 'destroy']);
        });
+
+        Route::apiResource('appointments', AppointmentController::class)->only(['show'] );
+    Route::middleware('auth:sanctum', 'role:Admin|Branch Manager|Receptionist,web')->get('/appointments', [AppointmentController::class, 'index']);
+    // Protected
+    Route::middleware('auth:sanctum', 'role:Admin|Branch Manager,web')->group(function () {
+            Route::apiResource('appointments', AppointmentController::class)->only(['store', 'update', 'destroy']);
+       });
+
 
        

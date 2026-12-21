@@ -39,6 +39,20 @@ const formErrors = ref<Record<string, string[]>>({});
 const doctors = ref<Doctors[]>([]);
 const branches = ref<Branches[]>([]);
 
+// Needs backend data from GET /api/user: user.role_id (1 = Admin), roles[] (e.g. ["Admin"]), and user.branch_id
+// Needs backend data from GET /api/branches: [{ id, branch_name, ... }]
+const userBranchId = computed(() => userStore.loggedUser?.branch_id ?? null);
+const isAdmin = computed(
+  () =>
+    Number(userStore.loggedUser?.role_id) === 1 ||
+    userStore.roles.some((r) => r.toLowerCase() === 'admin')
+);
+const availableBranches = computed(() => {
+  if (isAdmin.value) return branches.value;
+  if (userBranchId.value === null) return [];
+  return branches.value.filter((b) => String(b.id) === String(userBranchId.value));
+});
+
 const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const monthNames = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -54,7 +68,10 @@ const statusOptions: { value: ScheduleStatus; label: string }[] = [
 
 const defaultForm = (date = selectedDate.value): SchedulePayload => ({
   doctor_id: null,
-  branch_id: null,
+  branch_id:
+    isAdmin.value || userBranchId.value === null
+      ? null
+      : Number(userBranchId.value),
   schedule_date: date,
   start_time: '09:00',
   end_time: '17:00',
@@ -323,6 +340,16 @@ watch(
   }
 );
 
+watch(
+  [isAdmin, userBranchId],
+  ([admin, branchId]) => {
+    if (!admin && branchId !== null) {
+      filters.value.branch_id = Number(branchId);
+    }
+  },
+  { immediate: true }
+);
+
 onMounted(() => {
   scheduleStore.fetchSchedules();
   loadDropdowns();
@@ -423,13 +450,13 @@ onMounted(() => {
           <input
             v-model="filters.search"
             type="text"
-            placeholder="Search doctor, branch, notes..."
+            placeholder="Search"
             class="w-full sm:w-48 rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-indigo-400 outline-none transition"
           />
 
           <select
             v-model="filters.status"
-            class="rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition"
+            class="w-full sm:w-48 rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition"
           >
             <option value="">All Status</option>
             <option v-for="s in statusOptions" :key="s.value" :value="s.value">
@@ -437,13 +464,21 @@ onMounted(() => {
             </option>
           </select>
 
+          <!--
+            Branch filter is scoped to userStore.loggedUser.branch_id when user is not Admin.
+            Required backend data:
+            - GET /api/user: { roles: string[], user: { role_id: number, branch_id: number | string } }
+            - GET /api/branches: { data: Array<{ id: number, branch_name: string }> }
+            - GET /api/schedules: should accept ?branch_id=<id> and enforce branch scoping server-side for non-Admin users
+          -->
           <select
-            v-if="branches.length"
+            v-if="availableBranches.length"
             v-model="filters.branch_id"
-            class="rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition"
+            :disabled="!isAdmin"
+            class="w-full sm:w-48 rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            <option value="">All Branches</option>
-            <option v-for="b in branches" :key="b.id" :value="b.id">
+            <option v-if="isAdmin" value="">All Branches</option>
+            <option v-for="b in availableBranches" :key="b.id" :value="b.id">
               {{ b.branch_name }}
             </option>
           </select>
@@ -848,10 +883,11 @@ onMounted(() => {
                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Branch</label>
                 <select
                   v-model="form.branch_id"
-                  class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white/70 dark:bg-slate-800/70 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-400"
+                  :disabled="!isAdmin"
+                  class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white/70 dark:bg-slate-800/70 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-400 disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  <option :value="null">Select branch</option>
-                  <option v-for="b in branches" :key="b.id" :value="b.id">
+                  <option v-if="isAdmin" :value="null">Select branch</option>
+                  <option v-for="b in availableBranches" :key="b.id" :value="b.id">
                     {{ b.branch_name }}
                   </option>
                 </select>

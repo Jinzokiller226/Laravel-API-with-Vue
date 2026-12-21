@@ -29,12 +29,12 @@ export interface AppointmentPayload {
   branch_id: number | null;
   patient_id: number | null;
   doctor_id: number | null;
-  appointment_number?: string;
+  appointment_number: string;
   appointment_date: string;
   start_time: string;
   end_time: string;
   appointment_type: string;
-  status: AppointmentStatus;
+  status: string;
   notes?: string;
   created_by?: number | null;
 }

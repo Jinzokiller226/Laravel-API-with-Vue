@@ -84,6 +84,8 @@ export const useAppointmentStore = defineStore('appointment', () => {
         ...extraFilters,
       });
       appointments.value = res.data ?? [];
+      
+      
       if (res.meta) {
         pagination.value = res.meta;
       }
@@ -99,6 +101,8 @@ export const useAppointmentStore = defineStore('appointment', () => {
     saving.value = true;
     error.value = null;
     try {
+      
+
       const res = await appointmentService.create(payload);
       await fetchAppointments();
       return res.data;

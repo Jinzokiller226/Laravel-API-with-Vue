@@ -13,7 +13,9 @@ class PatientInfoController extends Controller
      */
     public function index(Request $request)
     {
+         $search = trim((string) $request->query('search'),'');
         $patient = Patient::query()
+       
         ->when($search !== '', function ($query) use ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('patient_name', 'like', "%{$search}%")
@@ -32,7 +34,6 @@ class PatientInfoController extends Controller
         ->latest()
         ->paginate(10)
         ->withQueryString();
-
         return response()->json($patient);
     }
 
@@ -52,8 +53,8 @@ class PatientInfoController extends Controller
             
         ]);
 
-        $doctor = Doctor::create($validate);
-        return new DoctorResource($doctor);
+        $patient = Patient::create($validate);
+        return new Patient($patient);
     }
 
     /**
@@ -69,7 +70,7 @@ class PatientInfoController extends Controller
      */
     public function show(Patient $patient)
     {
-        //
+         return new PatientResource($patient);
     }
 
     /**

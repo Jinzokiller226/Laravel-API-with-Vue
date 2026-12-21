@@ -41,6 +41,7 @@ const formErrors = ref<Record<string, string[]>>({});
 const patients = ref<PatientInfo[]>([]);
 const doctors = ref<Doctors[]>([]);
 const branches = ref<Branches[]>([]);
+const userBranchId = computed(() => userStore.loggedUser?.branch_id ?? null);
 
 const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const monthNames = [
@@ -95,7 +96,16 @@ interface CalendarDay {
   isToday: boolean;
   appointments: Appointment[];
 }
-
+const isAdmin = computed(
+  () =>
+    Number(userStore.loggedUser?.role_id) === 1 ||
+    userStore.roles.some((r) => r.toLowerCase() === 'admin')
+);
+const availableBranches = computed(() => {
+  if (isAdmin.value) return branches.value;
+  if (userBranchId.value === null) return [];
+  return branches.value.filter((b) => String(b.id) === String(userBranchId.value));
+});
 const calendarWeeks = computed<CalendarDay[][]>(() => {
   const year = currentYear.value;
   const month = currentMonth.value;
@@ -251,9 +261,12 @@ async function submitForm() {
         showConfirmButton: false,
       });
     } else {
+      console.log(form.value);
+      form.value['appointment_number'] = Math.random().toString(36).substring(2, 10) + '-' + form.value['patient_id'];
+   
       await appointmentStore.createAppointment(form.value);
       Swal.fire({
-        title: 'Scheduled',
+        title: form.value['appointment_type'],
         text: 'Appointment created successfully.',
         icon: 'success',
         timer: 1800,
@@ -342,6 +355,15 @@ watch(
       appointmentStore.fetchAppointments();
     }, 300);
   }
+);
+watch(
+  [isAdmin, userBranchId],
+  ([admin, branchId]) => {
+    if (!admin && branchId !== null) {
+      filters.value.branch_id = Number(branchId);
+    }
+  },
+  { immediate: true }
 );
 
 onMounted(() => {
@@ -450,7 +472,7 @@ onMounted(() => {
 
           <select
             v-model="filters.status"
-            class="rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition"
+            class="w-full sm:w-48 rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition"
           >
             <option value="">All Status</option>
             <option v-for="s in statusOptions" :key="s.value" :value="s.value">
@@ -459,12 +481,13 @@ onMounted(() => {
           </select>
 
           <select
-            v-if="branches.length"
+            v-if="availableBranches.length"
             v-model="filters.branch_id"
-            class="rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition"
+            :disabled="!isAdmin"
+            class="w-full sm:w-48 rounded-xl border border-white/70 dark:border-white/15 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-400 outline-none transition disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            <option value="">All Branches</option>
-            <option v-for="b in branches" :key="b.id" :value="b.id">
+            <option v-if="isAdmin" value="">All Branches</option>
+            <option v-for="b in availableBranches" :key="b.id" :value="b.id">
               {{ b.branch_name }}
             </option>
           </select>

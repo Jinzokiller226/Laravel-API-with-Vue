@@ -9,6 +9,7 @@ use App\Models\Branch;
 
 class Patient extends Model
 {
+     protected $table = 'patient_info';
     protected $fillable = [
         'patient_name',
         'patient_address',

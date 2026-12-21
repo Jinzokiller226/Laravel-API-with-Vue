@@ -24,6 +24,9 @@ return new class extends Migration
             $table->string('status');
             $table->text('notes');
             $table->foreignId('created_by')->nullable();
+            $table->dateTime('created_at');
+            $table->dateTime('updated_at');
+            
 
         });
     }
